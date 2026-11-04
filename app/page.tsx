@@ -1,69 +1,89 @@
-import Image from "next/image";
+import HeroExperience from "./components/HeroExperience";
+
+const practiceAreas = [
+  {
+    number: "01",
+    title: "القضايا التجارية",
+    description:
+      "حلول قانونية تحمي أعمالك وتدعم قراراتك في العقود والنزاعات والشراكات.",
+  },
+  {
+    number: "02",
+    title: "التحكيم وتسوية النزاعات",
+    description:
+      "تمثيل مهني واستراتيجية تفاوض دقيقة للوصول إلى أفضل نتيجة ممكنة.",
+  },
+  {
+    number: "03",
+    title: "الاستشارات المؤسسية",
+    description:
+      "رؤية قانونية استباقية تساعد المؤسسات على النمو بثقة وامتثال كامل.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen overflow-clip bg-[var(--ink)] text-[var(--ivory)]">
+      <HeroExperience />
+
+      <section
+        id="practice-areas"
+        aria-labelledby="practice-title"
+        className="relative isolate bg-[var(--paper)] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 opacity-45 [background-image:radial-gradient(circle_at_1px_1px,rgba(8,12,20,.12)_1px,transparent_0)] [background-size:28px_28px]"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <div className="mx-auto max-w-[1400px]">
+          <div className="grid gap-10 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[1fr_1.45fr] lg:items-end">
+            <div>
+              <p className="mb-4 flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-[var(--bronze)]">
+                <span className="h-px w-9 bg-current" />
+                خبراتنا القانونية
+              </p>
+              <h2
+                id="practice-title"
+                className="font-display text-[clamp(2.8rem,6vw,6.6rem)] leading-[0.94] tracking-[-0.045em]"
+              >
+                خبرة تصنع
+                <br />
+                <span className="text-[var(--bronze)]">فارقًا حقيقيًا.</span>
+              </h2>
+            </div>
+            <p className="max-w-xl text-base leading-8 text-[var(--ink)]/65 lg:justify-self-end lg:text-lg">
+              نفهم أن كل قضية تحمل تفاصيلها الخاصة. لذلك نجمع بين التحليل
+              الدقيق، والوضوح في التواصل، والتحرك الحاسم في الوقت المناسب.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-3">
+            {practiceAreas.map((area) => (
+              <article
+                key={area.number}
+                className="group relative border-b border-[var(--ink)]/15 py-10 transition-colors duration-500 lg:border-b-0 lg:border-l lg:px-8 lg:py-14 first:lg:pr-0 last:lg:border-l-0"
+              >
+                <div className="mb-16 flex items-center justify-between">
+                  <span className="font-display text-2xl text-[var(--bronze)]">
+                    {area.number}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-11 place-items-center rounded-full border border-[var(--ink)]/20 transition-all duration-500 group-hover:rotate-45 group-hover:border-[var(--bronze)] group-hover:bg-[var(--bronze)] group-hover:text-white"
+                  >
+                    ↗
+                  </span>
+                </div>
+                <h3 className="mb-5 text-2xl font-bold">{area.title}</h3>
+                <p className="max-w-sm leading-7 text-[var(--ink)]/60">
+                  {area.description}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
