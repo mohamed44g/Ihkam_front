@@ -1,3 +1,5 @@
+@import "@fontsource-variable/noto-kufi-arabic";
+@import "@fontsource-variable/noto-naskh-arabic";
 @import "tailwindcss";
 
 :root {
@@ -13,8 +15,8 @@
 @theme inline {
   --color-background: var(--ink);
   --color-foreground: var(--ivory);
-  --font-sans: var(--font-arabic);
-  --font-display: var(--font-display);
+  --font-sans: "Noto Kufi Arabic Variable", sans-serif;
+  --font-display: "Noto Naskh Arabic Variable", serif;
 }
 
 * {
@@ -29,7 +31,7 @@ body {
   margin: 0;
   background: var(--ink);
   color: var(--ivory);
-  font-family: "Noto Kufi Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: "Noto Kufi Arabic Variable", "Segoe UI", Tahoma, Arial, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
@@ -39,7 +41,7 @@ body {
 }
 
 .font-display {
-  font-family: "Times New Roman", "Noto Naskh Arabic", serif;
+  font-family: "Noto Naskh Arabic Variable", "Times New Roman", serif;
 }
 
 .hero-grain {
@@ -64,6 +66,27 @@ body {
     inset 0 0 65px rgba(197, 168, 128, 0.04);
 }
 
+.hero-grid {
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(223, 194, 153, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(223, 194, 153, 0.09) 1px, transparent 1px);
+  background-size: 8.333vw 8.333vw;
+  mask-image: radial-gradient(circle at center, black 0%, transparent 76%);
+}
+
+.outline-word {
+  color: transparent;
+  opacity: 0.08;
+  -webkit-text-stroke: 1px rgba(223, 194, 153, 0.62);
+}
+
+.outline-number {
+  color: transparent;
+  opacity: 0.09;
+  -webkit-text-stroke: 1px var(--sand);
+}
+
 .gold-text {
   background: linear-gradient(115deg, #f0d9b8 0%, #c5a880 48%, #947754 100%);
   -webkit-background-clip: text;
@@ -81,6 +104,12 @@ body {
 .hero-progress {
   transform: scaleY(var(--hero-progress, 0));
   transform-origin: top;
+}
+
+[data-scene="two"],
+[data-scene="three"] {
+  visibility: hidden;
+  opacity: 0;
 }
 
 @media (max-width: 767px) {
