@@ -45,11 +45,10 @@ export default function Home() {
               </p>
               <h2
                 id="practice-title"
-                className="font-display text-[clamp(2.8rem,6vw,6.6rem)] leading-[0.94] tracking-[-0.045em]"
+                className="font-display text-[clamp(2.8rem,6vw,6.6rem)] leading-[1.1] tracking-[-0.045em]"
               >
-                خبرة تصنع
-                <br />
-                <span className="text-[var(--bronze)]">فارقًا حقيقيًا.</span>
+                <span className="block">خبرة تصنع</span>
+                <span className="mt-[0.5em] block text-[var(--bronze)]">فارقًا حقيقيًا.</span>
               </h2>
             </div>
             <p className="max-w-xl text-base leading-8 text-[var(--ink)]/65 lg:justify-self-end lg:text-lg">
