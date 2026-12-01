@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteFooter from "./components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "v-office",
+  title: "إحكام القانون | Ehkam Law Firm",
   description:
-    "v-office — خبرة قانونية راسخة، رؤية واضحة، ودفاع يصنع الفارق. خدمات قانونية للأفراد والمؤسسات.",
+    "إحكام القانون للمحاماة والاستشارات القانونية — خبرة قانونية راسخة، رؤية واضحة، ودفاع يصنع الفارق.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

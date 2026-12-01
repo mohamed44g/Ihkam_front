@@ -98,7 +98,7 @@ export default function HeroExperience() {
     <section
       id="top"
       ref={rootRef}
-      aria-label="جولة داخل مكتب v-office للمحاماة"
+      aria-label="جولة داخل مكتب إحكام القانون للمحاماة"
       className="hero-grain relative h-svh min-h-[700px] overflow-hidden bg-[var(--ink)] [--hero-progress:0]"
     >
       <ClassicOfficeScene />
@@ -110,39 +110,10 @@ export default function HeroExperience() {
         <div className="absolute inset-y-0 right-0 w-[18vw] bg-gradient-to-l from-black/45 to-transparent" />
       </div>
 
-      <header className="absolute inset-x-0 top-0 z-40 px-5 pt-5 sm:px-8 sm:pt-7 lg:px-14">
-        <nav
-          className="mx-auto grid max-w-[1500px] grid-cols-[1fr_auto] items-center border-b border-white/15 pb-5 md:grid-cols-[1fr_auto_1fr]"
-          aria-label="التنقل الرئيسي"
-        >
-          <a href="#top" className="group flex items-center gap-3 justify-self-start" aria-label="v-office - الرئيسية">
-            <span className="relative grid size-11 place-items-center border border-[var(--gold)]/70 bg-black/20 text-2xl text-[var(--sand)] backdrop-blur-sm transition-colors group-hover:bg-[var(--gold)] group-hover:text-[var(--ink)]">
-              v
-              <span className="absolute -left-1 -top-1 size-2 border-l border-t border-[var(--sand)]" />
-            </span>
-            <span>
-              <strong dir="ltr" className="block text-sm tracking-[0.08em]">v-office</strong>
-              <span className="block text-[8px] tracking-[0.15em] text-white/50">للمحاماة والاستشارات</span>
-            </span>
-          </a>
-
-          <div className="hidden items-center gap-10 text-[11px] text-white/65 md:flex">
-            <a className="transition-colors hover:text-[var(--sand)]" href="#practice-areas">مجالات الممارسة</a>
-            <a className="transition-colors hover:text-[var(--sand)]" href="#about">عن المكتب</a>
-            <a className="transition-colors hover:text-[var(--sand)]" href="#contact">تواصل معنا</a>
-          </div>
-
-          <a href="#contact" className="group flex items-center gap-3 justify-self-end text-[10px] font-semibold text-[var(--sand)] sm:text-xs">
-            <span className="hidden sm:inline">احجز استشارة</span>
-            <span className="grid size-10 place-items-center border border-[var(--gold)]/65 bg-black/20 backdrop-blur-sm transition-all group-hover:bg-[var(--gold)] group-hover:text-[var(--ink)]">↙</span>
-          </a>
-        </nav>
-      </header>
-
       <div className="relative z-20 mx-auto h-full max-w-[1500px] px-5 sm:px-8 lg:px-14">
         <div data-scene="one" className="absolute inset-x-5 top-[50%] -translate-y-1/2 text-center will-change-transform sm:inset-x-8 lg:inset-x-14">
           <p className="mb-5 text-[9px] font-semibold tracking-[0.26em] text-[var(--sand)] sm:text-[11px]">
-            مرحبًا بك في <span dir="ltr">v-office</span> • ادخل لتبدأ الحكاية
+            مرحبًا بك في إحكام القانون • ادخل لتبدأ الحكاية
           </p>
           <h1 className="mx-auto max-w-5xl text-[clamp(4.2rem,9vw,9rem)] font-light leading-[0.88] tracking-[-0.055em]">
             كل قضية تبدأ
@@ -156,66 +127,63 @@ export default function HeroExperience() {
         <article data-scene="two" className="absolute inset-x-5 top-[47%] -translate-y-1/2 will-change-transform sm:inset-x-8 lg:inset-x-14">
           <div className="mr-auto w-full max-w-[520px] border border-[var(--gold)]/30 bg-[rgba(8,10,12,.76)] p-6 shadow-[0_30px_90px_rgba(0,0,0,.45)] backdrop-blur-xl sm:p-8">
             <div data-room-detail className="mb-6 flex items-center justify-between border-b border-white/12 pb-4">
-              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الأول / غرفة الاستشارة</span>
+              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الأول / الاستشارات القانونية</span>
               <span className="text-3xl font-light text-[var(--gold)]/70">01</span>
             </div>
             <h2 data-room-detail className="text-[clamp(3.2rem,6vw,5.8rem)] font-light leading-[0.92] tracking-[-0.045em]">
-              نسمعك أولًا.
+              ابدأ بقرار
               <br />
-              <span className="gold-text">ثم نرسم الطريق.</span>
+              <span className="gold-text">قانوني مدروس.</span>
             </h2>
             <p data-room-detail className="mt-6 max-w-md text-sm leading-7 text-white/58">
-              نفهم التفاصيل والهدف والمخاطر قبل تقديم رأي قانوني واضح يمكن البناء عليه.
+              ناقش موضوعك مع محامٍ، وتعرّف على حقوقك والتزاماتك والخيارات النظامية المتاحة.
             </p>
-            <div data-room-detail className="mt-7 flex gap-5 border-t border-white/12 pt-5 text-[9px] tracking-[0.15em] text-white/42">
-              <span>استشارة</span><span>•</span><span>عقود</span><span>•</span><span>تخطيط</span>
-            </div>
+            <a data-room-detail href="/request" className="mt-7 inline-flex bg-[var(--gold)] px-6 py-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
+              احجز استشارتك
+            </a>
           </div>
         </article>
 
         <article data-scene="three" className="absolute inset-x-5 top-[51%] -translate-y-1/2 will-change-transform sm:inset-x-8 lg:inset-x-14">
           <div className="ml-auto w-full max-w-[540px] border border-[var(--gold)]/30 bg-[rgba(8,10,12,.76)] p-6 shadow-[0_30px_90px_rgba(0,0,0,.45)] backdrop-blur-xl sm:p-8">
             <div data-room-detail className="mb-6 flex items-center justify-between border-b border-white/12 pb-4">
-              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الثاني / غرفة القضايا</span>
+              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الثاني / الدراسة والمراجعة</span>
               <span className="text-3xl font-light text-[var(--gold)]/70">02</span>
             </div>
-            <h2 data-room-detail className="text-[clamp(3.2rem,6vw,5.8rem)] font-light leading-[0.92] tracking-[-0.045em]">
-              نقرأ الدليل.
+            <h2 data-room-detail className="text-[clamp(2.65rem,5vw,5.1rem)] font-light leading-[0.92] tracking-[-0.045em]">
+              افهم موقفك القانوني
               <br />
-              <span className="gold-text">ونبني الموقف.</span>
+              <span className="gold-text">قبل الخطوة التالية.</span>
             </h2>
             <p data-room-detail className="mt-6 max-w-md text-sm leading-7 text-white/58">
-              كل مستند له وزن، وكل تفصيلة لها توقيت. نرتّب المشهد حتى تصبح الحُجّة أكثر وضوحًا وقوة.
+              ادرس تفاصيل قضيتك أو راجع مستنداتك، واحصل على رؤية قانونية تساعدك على تقييم خياراتك.
             </p>
-            <div data-room-detail className="mt-7 grid grid-cols-3 gap-2 text-center text-[9px] text-white/48">
-              <span className="border border-white/10 py-3">تحليل</span>
-              <span className="border border-white/10 py-3">استراتيجية</span>
-              <span className="border border-white/10 py-3">تمثيل</span>
-            </div>
+            <a data-room-detail href="#legal-review" className="mt-7 inline-flex bg-[var(--gold)] px-6 py-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
+              استكشف خدمات الدراسة والمراجعة
+            </a>
           </div>
         </article>
 
         <article data-scene="four" className="absolute inset-x-5 top-[43%] -translate-y-1/2 will-change-transform sm:inset-x-8 lg:inset-x-14">
           <div className="mr-auto w-full max-w-[560px] border border-[var(--gold)]/35 bg-[rgba(8,10,12,.8)] p-6 shadow-[0_30px_100px_rgba(0,0,0,.5)] backdrop-blur-xl sm:p-8">
             <div data-room-detail className="mb-6 flex items-center justify-between border-b border-white/12 pb-4">
-              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الثالث / مكتب الشراكة</span>
+              <span className="text-[9px] tracking-[0.24em] text-[var(--sand)]">الباب الثالث / إعداد وصياغة المستندات</span>
               <span className="text-3xl font-light text-[var(--gold)]/70">03</span>
             </div>
             <h2 data-room-detail className="text-[clamp(3.2rem,6vw,5.8rem)] font-light leading-[0.92] tracking-[-0.045em]">
-              شريك قانوني
+              وثّق اتفاقاتك
               <br />
-              <span className="gold-text">يرى الصورة كاملة.</span>
+              <span className="gold-text">بصياغة قانونية واضحة.</span>
             </h2>
             <p data-room-detail className="mt-6 max-w-md text-sm leading-7 text-white/58">
-              من القرار الأول إلى النتيجة الأخيرة، نحمي مصالحك ونبقى بجانبك في كل خطوة.
+              احصل على عقود ومذكرات وخطابات قانونية تُعد وفق احتياجاتك وطبيعة موضوعك.
             </p>
             <div data-room-detail className="relative mt-8 flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <span data-final-line className="absolute inset-x-0 top-0 h-px origin-right scale-x-0 bg-[var(--gold)]/60" />
-              <a href="#practice-areas" className="group inline-flex w-fit items-center gap-5 bg-[var(--gold)] px-7 py-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
-                ابدأ استشارتك
-                <span className="text-lg transition-transform group-hover:-translate-x-1">←</span>
+              <a href="#legal-drafting" className="inline-flex w-fit bg-[var(--gold)] px-7 py-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
+                اطلب خدمة الصياغة
               </a>
-              <span className="text-[9px] tracking-[0.15em] text-white/35">الباب الأخير يقودك إلى خبراتنا</span>
+              <span className="text-[9px] tracking-[0.15em] text-white/35">اختر الخدمة التي تناسب موضوعك</span>
             </div>
           </div>
         </article>
