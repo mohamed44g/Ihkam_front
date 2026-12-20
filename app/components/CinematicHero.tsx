@@ -1,0 +1,78 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+const JourneyWorld = dynamic(() => import("./JourneyWorld"), { ssr: false });
+
+const chapters = [
+  { title: "جدة، حيث تبدأ الحكاية", en: "Jeddah, where it begins", label: "JEDDAH CITY", body: "من المدينة التي نعرفها، نقترب من القرار الذي يصنع الفرق." },
+  { title: "إحكام القانون", en: "Ahkam Law Firm", label: "AHKAM BUILDING", body: "وجهة قانونية تجمع الخبرة المهنية ووضوح الطريق." },
+  { title: "على طاولة القرار", en: "The decision table", label: "THE DECISION TABLE", body: "ثلاثة ملفات، ولكل موضوع طريقته في الفهم والمعالجة." },
+  { title: "خدمات تصنع الوضوح", en: "Legal services", label: "LEGAL SERVICES", body: "اختر ملفاً لتتعرف على مساره القانوني." },
+  { title: "من نحن", en: "About Ahkam", label: "ABOUT AHKAM", body: "معرفة قانونية متخصصة، وسرية مهنية، ونطاق عمل واضح." },
+  { title: "قرارك التالي يبدأ هنا", en: "Make your next decision", label: "FINAL DECISION", body: "أخبرنا بموضوعك، ونساعدك على اختيار الخطوة القانونية المناسبة." },
+] as const;
+
+const files = [
+  { title: "تأسيس الشركات", en: "Company formation", body: "هيكلة أعمالك وخطوات التأسيس على أساس قانوني واضح.", href: "/#services", icon: "▥" },
+  { title: "العقود والاتفاقيات", en: "Contracts & agreements", body: "صياغة ومراجعة البنود التي تنظم حقوق الأطراف والتزاماتهم.", href: "/#legal-drafting", icon: "✒" },
+  { title: "إدارة النزاعات", en: "Dispute management", body: "دراسة الوقائع والخيارات قبل اتخاذ الخطوة التالية.", href: "/#legal-review", icon: "⚖" },
+] as const;
+
+export default function CinematicHero() {
+  const root = useRef<HTMLElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [fileIndex, setFileIndex] = useState(0);
+  const [english, setEnglish] = useState(false);
+  const [lite, setLite] = useState(false);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const setupLite = requestAnimationFrame(() => setLite(reduce || window.matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4));
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    async function setup() {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      if (cancelled || !root.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const trigger = ScrollTrigger.create({
+        trigger: root.current, start: "top top", end: reduce ? "+=300%" : "+=720%",
+        pin: true, scrub: 1, anticipatePin: 1,
+        onUpdate: self => setProgress(self.progress),
+      });
+      cleanup = () => trigger.kill();
+    }
+    void setup();
+    return () => { cancelled = true; cancelAnimationFrame(setupLite); cleanup?.(); };
+  }, []);
+
+  const active = Math.min(5, Math.floor(progress * 6));
+  const chapter = chapters[active];
+  const chosen = files[fileIndex];
+  return <section ref={root} id="top" aria-label="رحلة إحكام القانونية" dir={english ? "ltr" : "rtl"} className="relative h-svh min-h-[600px] overflow-hidden bg-[#07131d] text-white">
+    <JourneyWorld progress={progress} selectedFile={fileIndex} lite={lite} onSelect={setFileIndex} />
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06111d]/55 via-transparent to-[#06111d]/20" />
+    <div className="absolute inset-x-5 top-28 z-20 mx-auto flex max-w-[1500px] items-center justify-between gap-3 sm:inset-x-8 lg:inset-x-14">
+      <div className="flex items-center gap-3 text-[10px] tracking-[.2em] text-[#dcc39a]"><span className="h-px w-8 bg-[#c5a880]" />{chapter.label}</div>
+      <div className="flex gap-2"><button type="button" onClick={() => setEnglish(!english)} aria-label={english ? "Switch to Arabic" : "التبديل إلى الإنجليزية"} className="border border-white/30 px-3 py-2 text-xs hover:bg-white/10">{english ? "العربية" : "EN"}</button><button type="button" onClick={() => setLite(!lite)} className="border border-white/30 px-3 py-2 text-xs hover:bg-white/10">{lite ? (english ? "3D view" : "عرض ثلاثي الأبعاد") : (english ? "Light view" : "عرض خفيف")}</button></div>
+    </div>
+    <div className="pointer-events-none absolute inset-x-5 bottom-[12%] z-20 mx-auto max-w-[1500px] sm:inset-x-8 lg:inset-x-14">
+      <div className="pointer-events-auto max-w-[440px] p-5 [text-shadow:0_2px_14px_rgba(0,0,0,.8)]">
+        <p className="mb-4 text-xs tracking-[.25em] text-[#d8bb8f]">{String(active + 1).padStart(2, "0")} / 06</p>
+        <h1 className="text-[clamp(2rem,3.2vw,3.5rem)] font-light leading-[1.3]">{english ? chapter.en : chapter.title}</h1>
+        <p className="mt-5 max-w-lg text-base leading-8 text-white/70 sm:text-lg">{english ? ["From Jeddah, we help you take an informed legal step.", "Professional legal advice with a clear path forward.", "Three files, each with its own path to understanding your matter.", "Select a file to explore the right legal approach.", "Specialist knowledge, professional discretion and a clear scope of work.", "Tell us about your matter and find the right next step."][active] : chapter.body}</p>
+        {active === 3 && <div className="mt-6 grid max-w-xl gap-2 sm:grid-cols-3" role="group" aria-label={english ? "Legal files" : "الملفات القانونية"}>{files.map((file, index) => <button type="button" key={file.en} onClick={() => setFileIndex(index)} aria-pressed={fileIndex === index} className={`min-h-20 border p-3 text-start transition-all hover:-translate-y-1 hover:border-[#d8bb8f] ${fileIndex === index ? "border-[#d8bb8f] bg-[#a58050]/25" : "border-white/30 bg-[#07131d]/65"}`}><span className="me-2 text-xl text-[#d8bb8f]">{file.icon}</span><span className="text-sm">{english ? file.en : file.title}</span></button>)}</div>}
+        {active === 3 && <div key={fileIndex} className="mt-4 max-w-xl border-s-2 border-[#d8bb8f] bg-[#07131d]/75 p-4"><p className="text-sm leading-7 text-white/80">{english ? chosen.en : chosen.body}</p><Link href={chosen.href} className="mt-2 inline-block text-sm text-[#d8bb8f] underline underline-offset-4">{english ? "Explore services" : "استكشف الخدمة"}</Link></div>}
+        {active === 4 && <Link href="/#about" className="mt-7 inline-flex border border-[#d8bb8f] px-6 py-3 text-sm text-[#f2dfc1] hover:bg-[#d8bb8f] hover:text-[#07131d]">{english ? "Meet Ahkam" : "تعرّف على إحكام"}</Link>}
+        {active === 5 && <Link href="/request" className="mt-7 inline-flex bg-[#c5a880] px-7 py-4 text-sm font-semibold text-[#07131d] hover:bg-[#e6cda5]">{english ? "Request a consultation" : "اطلب استشارة قانونية"}</Link>}
+      </div>
+    </div>
+    <div className="absolute inset-x-5 bottom-6 z-20 mx-auto flex max-w-[1500px] items-end justify-between gap-4 text-[11px] sm:inset-x-8 lg:inset-x-14">
+      <div className="flex flex-wrap gap-3"><Link href="/#services" className="border-b border-[#d8bb8f] pb-1 hover:text-[#d8bb8f]">{english ? "Services" : "الخدمات مباشرة"}</Link><Link href="/request" className="border-b border-[#d8bb8f] pb-1 hover:text-[#d8bb8f]">{english ? "Book now" : "احجز استشارتك"}</Link></div>
+      <div className="w-32 text-end sm:w-52"><span>{english ? "SCROLL TO EXPLORE" : "مرر لاستكشاف الرحلة"}</span><div className="mt-2 h-px bg-white/30"><div className="h-px bg-[#d8bb8f]" style={{ width: `${progress * 100}%` }} /></div></div>
+    </div>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="absolute bottom-1 left-5 z-30 text-[9px] text-white/60 hover:text-white">© OpenStreetMap contributors</a>
+  </section>;
+}

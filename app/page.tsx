@@ -1,4 +1,4 @@
-import HeroExperience from "./components/HeroExperience";
+import HeroExperience from "./components/CinematicHero";
 import ContactInquiryForm from "./components/ContactInquiryForm";
 import SiteNavigation from "./components/SiteNavigation";
 import ServicesCatalog from "./components/ServicesCatalog";
