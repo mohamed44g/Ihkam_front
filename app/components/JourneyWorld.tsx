@@ -67,10 +67,15 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
         });
       }
     }
-    pbr(wood, "wood_floor", [3, 2]);
-    const marble = mat(0xd3c7b4, .35); pbr(marble, "marble_01", [5, 5]);
+    const marble = mat(0xd3c7b4, .35);
+    const scheduleIdle = (callback: () => void, timeout: number) => {
+      const idleWindow = window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number };
+      if (idleWindow.requestIdleCallback) idleWindow.requestIdleCallback(callback, { timeout });
+      else window.setTimeout(callback, timeout);
+    };
+    scheduleIdle(() => { if (!disposed) { pbr(wood, "wood_floor", [3, 2]); pbr(marble, "marble_01", [5, 5]); } }, 1200);
     // Poly Haven Evening Road 01 Pure Sky (CC0), 1K to keep the initial download modest.
-    new HDRLoader().load("/assets/jeddah-golden-hour-1k.hdr", texture => {
+    const loadEnvironment = () => new HDRLoader().load("/assets/jeddah-golden-hour-1k.hdr", texture => {
       if (disposed) { texture.dispose(); return; }
       texture.mapping = T.EquirectangularReflectionMapping; textures.add(texture);
       scene.environment = texture; scene.environmentIntensity = .5;
@@ -79,6 +84,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       scene.environmentRotation.y = 1.85;
       sky.visible = false;
     });
+    scheduleIdle(loadEnvironment, 900);
     const sky = new Sky(); sky.scale.setScalar(900); scene.add(sky);
     sky.material.uniforms.turbidity.value = 5;
     sky.material.uniforms.rayleigh.value = 1.1;
@@ -1182,6 +1188,8 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     const click = (event: PointerEvent) => { const index = hit(event); if (index !== undefined) state.current.onSelect(index); };
     element.addEventListener("pointermove", move); element.addEventListener("pointerleave", leave); element.addEventListener("pointerdown", click);
     let current = state.current.progress, frame = 0, previousTime = 0, currentQuality = !state.current.lite;
+    let cityModelsScheduled = false;
+    let vehicleModelsScheduled = false;
     let composer: EffectComposer | null = null;
     let aoPass: SSAOPass | null = null;
     let bloomPass: UnrealBloomPass | null = null;
@@ -1200,7 +1208,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       composer.setSize(element!.clientWidth, element!.clientHeight);
     }
     const resize = () => {
-      renderer.setPixelRatio(state.current.lite ? 1 : Math.min(devicePixelRatio, 1.5));
+      renderer.setPixelRatio(state.current.lite ? 1 : Math.min(devicePixelRatio, 1.25));
       renderer.setSize(element.clientWidth, element.clientHeight);
       camera.aspect = element.clientWidth / element.clientHeight; camera.updateProjectionMatrix();
       composer?.setSize(element.clientWidth, element.clientHeight);
@@ -1212,7 +1220,16 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       if (!visible || document.hidden) return;
       const delta = Math.min((time - previousTime) / 1000 || .016, .1); previousTime = time;
       const input = state.current;
-       if (!input.lite) { startCityModels(); startVehicleModels(); }
+       if (!input.lite) {
+         if (!cityModelsScheduled) {
+           cityModelsScheduled = true;
+           scheduleIdle(startCityModels, 2200);
+         }
+         if (input.progress > .08 && !vehicleModelsScheduled) {
+           vehicleModelsScheduled = true;
+           scheduleIdle(startVehicleModels, 4500);
+         }
+       }
        for (const pair of cityModelPairs) {
          pair.detailed.visible = !input.lite;
          pair.fallback.visible = input.lite;
