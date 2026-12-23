@@ -128,14 +128,14 @@ export default function ServiceRequestForm() {
       <fieldset>
         <legend className="text-2xl font-light">البيانات الشخصية</legend>
         <div className="mt-7 grid gap-6 md:grid-cols-2">
-          <label className="text-sm font-semibold">الاسم الكامل<input name="clientName" required autoComplete="name" placeholder="أدخل اسمك الكامل" className={inputClassName} /></label>
+          <label className="text-sm font-semibold">الاسم الكامل<input name="clientName" required autoComplete="name" defaultValue={searchParams.get("clientName") ?? ""} placeholder="أدخل اسمك الكامل" className={inputClassName} /></label>
           <label className="text-sm font-semibold">نوع العميل
             <select value={clientType} onChange={(event) => setClientType(event.target.value as "individual" | "company")} className={inputClassName}>
               <option value="individual">فرد</option><option value="company">شركة أو منشأة</option>
             </select>
           </label>
           {clientType === "company" && <label className="text-sm font-semibold md:col-span-2">اسم المنشأة<input name="organizationName" required placeholder="أدخل اسم المنشأة" className={inputClassName} /></label>}
-          <label className="text-sm font-semibold">رقم الجوال<input name="clientPhone" required type="tel" autoComplete="tel" dir="ltr" placeholder="+966 5X XXX XXXX" className={inputClassName} /></label>
+          <label className="text-sm font-semibold">رقم الجوال<input name="clientPhone" required type="tel" autoComplete="tel" dir="ltr" defaultValue={searchParams.get("clientPhone") ?? ""} placeholder="+966 5X XXX XXXX" className={inputClassName} /></label>
           <label className="text-sm font-semibold">البريد الإلكتروني<input name="clientEmail" required type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" className={inputClassName} /></label>
         </div>
       </fieldset>
@@ -155,8 +155,8 @@ export default function ServiceRequestForm() {
               {selectedService.options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
           </label> : null}
-          <label className="text-sm font-semibold md:col-span-2">موضوع الطلب<input name="subjectTitle" required placeholder="أدخل عنواناً مختصراً" className={inputClassName} /></label>
-          <label className="text-sm font-semibold md:col-span-2">وصف الطلب<textarea name="subjectDescription" required rows={6} placeholder="وضح تفاصيل الموضوع والاستفسارات" className={inputClassName} /></label>
+          <label className="text-sm font-semibold md:col-span-2">موضوع الطلب<input name="subjectTitle" required defaultValue={searchParams.get("subjectTitle") ?? ""} placeholder="أدخل عنواناً مختصراً" className={inputClassName} /></label>
+          <label className="text-sm font-semibold md:col-span-2">وصف الطلب<textarea name="subjectDescription" required rows={6} defaultValue={searchParams.get("subjectDescription") ?? ""} placeholder="وضح تفاصيل الموضوع والاستفسارات" className={inputClassName} /></label>
           <label className="text-sm font-semibold md:col-span-2">أطراف الموضوع<textarea name="conflictParties" required rows={4} placeholder="أدخل أسماء الأطراف ذات الصلة، كل اسم في سطر" className={inputClassName} /></label>
           {needsAppointment ? <>
             <label className="text-sm font-semibold md:col-span-2">مدة الاستشارة

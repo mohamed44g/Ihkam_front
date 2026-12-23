@@ -10,7 +10,12 @@ const navigationItems = [
 
 export default function SiteNavigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [english, setEnglish] = useState(false);
   const closeMenu = () => setIsMenuOpen(false);
+  const toggleLanguage = () => {
+    setEnglish((current) => !current);
+    window.dispatchEvent(new CustomEvent("ihkam:toggle-language"));
+  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-[rgba(8,12,20,.96)] px-5 pt-5 backdrop-blur-md sm:px-8 sm:pt-7 lg:px-14">
@@ -42,6 +47,7 @@ export default function SiteNavigation() {
         </div>
 
         <div className="flex items-center gap-3 justify-self-end">
+          <button type="button" onClick={toggleLanguage} className="border border-white/20 px-3 py-2 text-[11px] text-[var(--sand)] transition-colors hover:border-[var(--gold)]" aria-label={english ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}>{english ? "العربية" : "EN"}</button>
           <a href="/request" className="group flex items-center gap-3 text-xs font-semibold text-[var(--sand)] sm:text-sm">
             <span className="hidden sm:inline">احجز استشارتك</span>
             <span className="grid size-10 place-items-center border border-[var(--gold)]/65 bg-black/20 text-base transition-all group-hover:bg-[var(--gold)] group-hover:text-[var(--ink)]">↙</span>
@@ -84,6 +90,7 @@ export default function SiteNavigation() {
             >
               احجز استشارتك
             </a>
+            <button type="button" onClick={() => { toggleLanguage(); closeMenu(); }} className="mt-1 border border-white/20 px-4 py-3 text-sm text-[var(--sand)]">{english ? "العربية" : "English"}</button>
           </div>
         </div>
       </nav>

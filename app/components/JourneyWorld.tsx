@@ -14,6 +14,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 type Props = { progress: number; selectedFile: number; lite: boolean; onSelect: (index: number) => void };
 type V = [number, number, number];
+type CarSpot = { x: number; z: number; angle: number; color: number };
 
 export default function JourneyWorld({ progress, selectedFile, lite, onSelect }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -30,10 +31,10 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = .92;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = T.PCFShadowMap;
     element.appendChild(renderer.domElement);
     const scene = new T.Scene();
-    scene.fog = new T.FogExp2(0xc8bfb2, .0019);
+    scene.fog = new T.FogExp2(0xc8bfb2, .0024);
     const camera = new T.PerspectiveCamera(52, 1, .08, 1500);
     const textures = new Set<T.Texture>();
     const materials = new Set<T.Material>();
@@ -128,26 +129,117 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     const approachRoad = box([12, .06, 45], [0, -.25, 20], asphalt);
     approachRoad.castShadow = false;
 
-    const cityMaterials = [0xffffff, 0xd0cec8, 0xc8d4d4, 0xc2b8ae, 0xaeb7bd].map(color => mat(color, .73));
-    const infillMaterials = [0xdedbd2, 0xc6c9c5, 0xbec8ca, 0xc2b8ac, 0xe4e0d7].map(color => mat(color, .78));
-    const distantMaterials = [0xa9a9a2, 0xb5ada0, 0x9eaeb1, 0xaaa39b, 0x899da7].map(color => mat(color, .89));
-    function facade(path: string, mapped: T.MeshStandardMaterial[], blocks: T.MeshStandardMaterial[], distant: T.MeshStandardMaterial[]) {
-      textureLoader.load(path, texture => {
-        if (disposed) { texture.dispose(); return; }
-        texture.colorSpace = T.SRGBColorSpace;
-        texture.wrapS = texture.wrapT = T.RepeatWrapping;
-        texture.repeat.set(.4, .6);
-        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        textures.add(texture);
-        for (const material of mapped) { material.map = texture; material.needsUpdate = true; }
-        const blockMap = texture.clone(); blockMap.repeat.set(1, 1); blockMap.needsUpdate = true;
-        textures.add(blockMap);
-        for (const material of [...blocks, ...distant]) { material.map = blockMap; material.needsUpdate = true; }
-      });
+    const CITY = {
+      walls: [0xd8cdb8, 0xcfc3ab, 0xc9bfae, 0xd3c8b4, 0xbfb6a6],
+      glass: [0x7f969f, 0x6c838d, 0x5e717a],
+      frame: 0x8a8478,
+    };
+    type CityRing = 0 | 1 | 2;
+    const hash = (x: number, z: number) => { const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return value - Math.floor(value); };
+    const cityRing = (x: number, z: number): CityRing => {
+      const fromPlaza = Math.hypot(x + 18, z - 33);
+      const distance = Math.min(Math.hypot(x, z + 12), fromPlaza);
+      const inOpeningForeground = (x + 18) * -34 + (z - 33) * 52 > 0 && fromPlaza < 125;
+      return distance < 86 || inOpeningForeground ? 0 : distance < 150 ? 1 : 2;
+    };
+    function pickCityStyle(x: number, z: number, ring: CityRing) {
+      const choice = hash(x + 11, z + 3);
+      if (ring === 2) return choice < .7 ? 4 : choice < .9 ? 2 : 1;
+      if (ring === 1) return choice < .28 ? 0 : choice < .52 ? 3 : choice < .7 ? 1 : choice < .85 ? 2 : 4;
+      return choice < .38 ? 0 : choice < .73 ? 3 : choice < .93 ? 1 : 2;
     }
-    facade("/assets/jeddah-facade.webp", [cityMaterials[1]], [infillMaterials[1]], [distantMaterials[1]]);
-    facade("/assets/jeddah-residential.webp", [cityMaterials[0], cityMaterials[3]], [infillMaterials[0], infillMaterials[3]], [distantMaterials[0], distantMaterials[3]]);
-    facade("/assets/jeddah-commercial.webp", [cityMaterials[2], cityMaterials[4]], [infillMaterials[2], infillMaterials[4]], [distantMaterials[2], distantMaterials[4]]);
+    const css = (color: number) => "#" + new T.Color(color).getHexString();
+    function makeFacadeTexture(ring: CityRing, style: number) {
+      const size = 256, floors = [4, 9, 14][ring], bays = [3, 4, 5][ring];
+      const wall = ring === 2 ? [0xb8c0c0, 0xb5bcb9, 0xaeb9bd, 0xb9bfc0, 0xaab4ba][style] : CITY.walls[style];
+      const glazing = ring === 2 ? CITY.glass[style % 3] : ring === 1 ? CITY.glass[0] : 0x7f969f;
+      const glassRatio = ring === 0 ? (style === 1 || style === 2 ? .52 : .47) : ring === 1 ? .58 : .82;
+      const windowHeight = ring === 0 ? .62 : ring === 1 ? .67 : .78;
+      const colorCanvas = document.createElement("canvas"), glowCanvas = document.createElement("canvas");
+      colorCanvas.width = colorCanvas.height = glowCanvas.width = glowCanvas.height = size;
+      const context = colorCanvas.getContext("2d")!, glow = glowCanvas.getContext("2d")!;
+      context.fillStyle = css(wall); context.fillRect(0, 0, size, size);
+      for (let i = 0; i < 1700; i++) {
+        context.fillStyle = hash(i + style * 31, ring * 19) > .5 ? "rgba(255,255,255,.07)" : "rgba(75,70,63,.055)";
+        context.fillRect(hash(i, style + ring) * size, hash(style - i, ring + 7) * size, 1.4, 1.4);
+      }
+      const floorHeight = size / floors, bayWidth = size / bays;
+      for (let floor = 0; floor < floors; floor++) {
+        const level = floor * floorHeight;
+        context.fillStyle = "rgba(60,59,55,.16)"; context.fillRect(0, level, size, ring === 2 ? 1.3 : 2.2);
+        context.fillStyle = "rgba(255,255,255,.18)"; context.fillRect(0, level + 2, size, 1.4);
+        for (let bay = 0; bay < bays; bay++) {
+          const width = bayWidth * glassRatio, height = floorHeight * windowHeight;
+          const x = bay * bayWidth + (bayWidth - width) / 2, y = level + floorHeight * .18;
+          context.fillStyle = css(CITY.frame); context.fillRect(x - 2, y - 2, width + 4, height + 4);
+          const reflected = context.createLinearGradient(x, y, x + width * .35, y + height);
+          reflected.addColorStop(0, "#c2cbd0"); reflected.addColorStop(.3, css(glazing));
+          reflected.addColorStop(1, css(new T.Color(glazing).multiplyScalar(.78).getHex()));
+          context.fillStyle = reflected; context.fillRect(x, y, width, height);
+          context.fillStyle = "rgba(245,247,247,.2)"; context.fillRect(x + width * .16, y + 1, Math.max(1, width * .12), height - 2);
+          context.fillStyle = "rgba(255,255,255,.2)"; context.fillRect(x - 3, y + height + 2, width + 6, 1.5);
+          if ((floor * 17 + bay * 31 + style * 7 + ring * 3) % 10 < 3) {
+            glow.fillStyle = "#a89578"; glow.fillRect(x + 1, y + 1, width - 2, height - 2);
+          }
+        }
+      }
+      const color = new T.CanvasTexture(colorCanvas), glowMap = new T.CanvasTexture(glowCanvas);
+      for (const texture of [color, glowMap]) {
+        texture.colorSpace = T.SRGBColorSpace; texture.wrapS = texture.wrapT = T.RepeatWrapping;
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); textures.add(texture);
+      }
+      return { color, glowMap };
+    }
+    const ringMaterials = ([0, 1, 2] as CityRing[]).map(ring => {
+      const mapped: T.MeshStandardMaterial[] = [], blocks: T.MeshStandardMaterial[] = [];
+      for (let style = 0; style < 5; style++) {
+        const { color, glowMap } = makeFacadeTexture(ring, style);
+        const mappedColor = color.clone(), mappedGlow = glowMap.clone();
+        mappedColor.repeat.set(.16, .13); mappedGlow.repeat.set(.16, .13);
+        mappedColor.needsUpdate = mappedGlow.needsUpdate = true;
+        textures.add(mappedColor); textures.add(mappedGlow);
+        for (const [target, map, emissiveMap] of [[blocks, color, glowMap], [mapped, mappedColor, mappedGlow]] as const) {
+          const material = new T.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffdfb9,
+            emissiveIntensity: 0, roughness: ring === 2 ? .46 : .82, metalness: ring === 2 ? .14 : .04 });
+          materials.add(material); target.push(material);
+        }
+      }
+      return { mapped, blocks };
+    });
+    const cityRoof = mat(0xc8c5be, .94);
+    const cityModelPairs: { detailed: T.InstancedMesh; fallback: T.Object3D }[] = [];
+    let startCityModels = () => {};
+    let parkedCars: CarSpot[] = [];
+    let parkingFallback: T.Group | null = null;
+    let towerModel: T.Object3D | null = null;
+    function recolorCityAtlas(source: T.Texture, wall: number, skyline: boolean) {
+      const image = source.image as CanvasImageSource & { width: number; height: number };
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width; canvas.height = image.height;
+      const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const wallColor = new T.Color(wall).convertLinearToSRGB(), glassColor = new T.Color(skyline ? 0x7f969f : 0x8299a1).convertLinearToSRGB();
+      const frameColor = new T.Color(skyline ? 0x78868a : 0x8a8478).convertLinearToSRGB();
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const r = pixels.data[i], g = pixels.data[i + 1], b = pixels.data[i + 2];
+        const lightness = (r * .3 + g * .59 + b * .11) / 255;
+        const blue = b > r + 11 && b > g + 3;
+        const green = g > r + 17 && g > b + 7;
+        const dark = lightness < .41;
+        const target = blue ? glassColor : dark || green ? frameColor : wallColor;
+        const shade = skyline ? .74 + lightness * .35 : .72 + lightness * .42;
+        pixels.data[i] = Math.min(255, target.r * 255 * shade);
+        pixels.data[i + 1] = Math.min(255, target.g * 255 * shade);
+        pixels.data[i + 2] = Math.min(255, target.b * 255 * shade);
+      }
+      context.putImageData(pixels, 0, 0);
+      const texture = new T.CanvasTexture(canvas);
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      textures.add(texture);
+      return texture;
+    }
     type MapWay = { type: "building" | "road"; kind: string; height?: string; levels?: string; points: [number, number][] };
     // A five-to-one city scale preserves recognizable street blocks in the first aerial shot.
     const project = ([lon, lat]: [number, number]): [number, number] => [(lon - 39.1697306) * 103500 / 5 - 18, (21.5075639 - lat) * 111000 / 5 + 33];
@@ -172,6 +264,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       if (disposed) return;
       const rooftopUnits: { x: number; y: number; z: number; width: number; depth: number }[] = [];
       const parapetVertices: number[] = [];
+      const nearbyMapped: { x: number; z: number; width: number; depth: number; height: number; variant: number; fallback: T.Mesh }[] = [];
       const occupied: { x: number; z: number; radius: number }[] = [];
       const streets: { ax: number; az: number; bx: number; bz: number; width: number }[] = [];
       const lampSites: { x: number; z: number; angle: number }[] = [];
@@ -224,18 +317,32 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
           const measuredHeight = Number.parseFloat(way.height ?? "") / 5;
           const levelsHeight = Number.parseFloat(way.levels ?? "") * .8;
           const variation = (Math.sin(wayIndex * 91.73) + 1) * 1.45;
-          const height = Math.max(1.5, Math.min(Number.isFinite(measuredHeight) ? measuredHeight : Number.isFinite(levelsHeight) ? levelsHeight : 2.7 + variation, 22));
+          const originalHeight = Math.max(1.5, Math.min(Number.isFinite(measuredHeight) ? measuredHeight : Number.isFinite(levelsHeight) ? levelsHeight : 2.7 + variation, 22));
           const spanX = Math.max(...points.map(p => p[0])) - Math.min(...points.map(p => p[0]));
           const spanZ = Math.max(...points.map(p => p[1])) - Math.min(...points.map(p => p[1]));
+          const ring = cityRing(centerX, centerZ);
+          const height = ring === 0 ? T.MathUtils.clamp(originalHeight * 1.6, 8, 13.5)
+            : ring === 1 ? T.MathUtils.clamp(originalHeight * 2 + 6 + hash(centerX, centerZ) * 4, 16, 28)
+              : T.MathUtils.clamp(originalHeight * 2.5 + 17 + hash(centerX, centerZ) * 8, 25, 45);
           occupied.push({ x: centerX, z: centerZ, radius: Math.min(15, Math.max(spanX, spanZ) * .65) });
           const geometry = new T.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
           geometry.rotateX(-Math.PI / 2);
-          const nearHero = Math.hypot(centerX + 9, centerZ - 16) < 72;
-          const building = new T.Mesh(geometry, [stone, nearHero ? cityMaterials[wayIndex % cityMaterials.length] : distantMaterials[wayIndex % distantMaterials.length]]);
+          const style = pickCityStyle(centerX, centerZ, ring);
+          const building = new T.Mesh(geometry, [cityRoof, ringMaterials[ring].mapped[style]]);
           building.position.y = -.34;
-          building.castShadow = nearHero; building.receiveShadow = nearHero; scene.add(building);
+          building.castShadow = ring === 0; building.receiveShadow = ring === 0; scene.add(building);
+          if (ring === 0 && spanX >= 2 && spanZ >= 2) {
+            const columns = spanX >= 18 ? 2 : 1, rows = spanZ >= 18 ? 2 : 1;
+            for (let column = 0; column < columns; column++) for (let row = 0; row < rows; row++) {
+              const x = centerX + (column - (columns - 1) / 2) * spanX / columns;
+              const z = centerZ + (row - (rows - 1) / 2) * spanZ / rows;
+              nearbyMapped.push({ x, z, width: spanX / columns - .3, depth: spanZ / rows - .3, height,
+                variant: Math.floor(hash(x + 41, z - 29) * 4), fallback: building });
+            }
+            continue;
+          }
           // Roof edges and small mechanical units give the aerial view a legible scale.
-          if (Math.abs(centerX) < 140 && centerZ > -100 && centerZ < 150) {
+          if (ring < 2 && Math.abs(centerX) < 140 && centerZ > -100 && centerZ < 150) {
             for (let j = 1; j < points.length; j++) {
               const a = points[j - 1], b = points[j];
               parapetVertices.push(a[0], height - .22, a[1], b[0], height - .22, b[1]);
@@ -262,12 +369,10 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
         });
         scene.add(units);
       }
-      // OSM has sparse footprint coverage here. Fill its empty blocks with restrained,
-      // instanced mid-rise massing while keeping mapped streets and real footprints clear.
-      const generated: { x: number; z: number; width: number; depth: number; height: number; style: number }[] = [];
+      // Sparse OSM blocks are filled by pooled instances in three distance rings.
+      const generated: { x: number; z: number; width: number; depth: number; height: number; style: number; ring: CityRing; setback: boolean }[] = [];
       const parks: { x: number; z: number; width: number; depth: number }[] = [];
       const pavedLots: { x: number; z: number; width: number; depth: number }[] = [];
-      const hash = (x: number, z: number) => { const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return value - Math.floor(value); };
       for (let x = -145; x <= 145; x += 9) for (let z = -85; z <= 175; z += 9) {
         const px = x + (hash(x, z) - .5) * 2.5, pz = z + (hash(z, x) - .5) * 2.5;
         if (Math.hypot(px + 18, pz - 33) < 22) continue;
@@ -293,13 +398,34 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
           parks.push({ x: px, z: pz, width: 5.3 + hash(x + 9, z) * 1.4, depth: 5 + hash(x + 4, z) * 1.5 });
           continue;
         }
-        const tower = distanceFromFlag > 55 && hash(x + 17, z - 7) > .925;
-        generated.push({ x: px, z: pz, width: 3.2 + hash(x + 1, z) * (tower ? 3.8 : 3.1),
-          depth: 3.3 + hash(x, z + 1) * (tower ? 3.6 : 3), height: tower ? 18 + hash(x + 3, z + 7) * 21 : 2.8 + Math.pow(hash(x + 3, z + 7), 1.6) * 10,
-          style: Math.floor(hash(x + 11, z + 3) * infillMaterials.length) });
+        const ring = cityRing(px, pz);
+        const rightCluster = px > 20 && pz > -60 && pz < 95;
+        const clearParcel = hash(x - 13, z + 19) < [.18, .25, .32][ring] + (rightCluster ? .24 : 0);
+        if (clearParcel) {
+          if (hash(x + 34, z - 7) < .7) parks.push({ x: px, z: pz, width: 6.2, depth: 6.1 });
+          else pavedLots.push({ x: px, z: pz, width: 6.1, depth: 5.9 });
+          continue;
+        }
+        const height = ring === 0 ? 8.2 + hash(x + 3, z + 7) * 5.1
+          : ring === 1 ? 16.5 + hash(x + 3, z + 7) * 11.5
+            : 25 + hash(x + 3, z + 7) * 16;
+        generated.push({ x: px, z: pz,
+          width: 3.7 + hash(x + 1, z) * (ring === 0 ? 2.4 : ring === 1 ? 2.9 : 4.0),
+          depth: 3.6 + hash(x, z + 1) * (ring === 0 ? 2.5 : ring === 1 ? 3.0 : 4.1),
+          height, style: pickCityStyle(px, pz, ring), ring,
+          setback: ring === 1 && hash(x + 19, z - 13) > .79 });
       }
+      // Reserve one background parcel for the supplied architectural tower model.
+      const towerIndex = generated.reduce((best, block, index) => {
+        if (block.ring === 0) return best;
+        if (best < 0) return index;
+        const distance = Math.hypot(block.x - 75, block.z + 35);
+        const previous = generated[best];
+        return distance < Math.hypot(previous.x - 75, previous.z + 35) ? index : best;
+      }, -1);
+      const towerSite = towerIndex < 0 ? null : generated.splice(towerIndex, 1)[0];
       const blockGeometry = new T.BoxGeometry(1, 1, 1);
-      const roofMaterial = mat(0xbab5a9, .94);
+      const roofMaterial = cityRoof;
       const transform = new T.Object3D();
       const plots = new T.InstancedMesh(blockGeometry, [concrete, concrete, stone, concrete, concrete, concrete], generated.length);
       generated.forEach((block, i) => {
@@ -334,7 +460,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
           }
         });
         scene.add(stripes);
-        const parked: { x: number; z: number; angle: number; color: number }[] = [];
+        const parked: CarSpot[] = [];
         const carColors = [0xc7c5bf, 0x606d72, 0x30393d, 0x9aaba8, 0x8a8277];
         pavedLots.forEach((lot, lotIndex) => {
           for (let slot = 0; slot < 4; slot++) {
@@ -353,22 +479,224 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
           transform.position.y = .06; transform.updateMatrix(); cabins.setMatrixAt(i, transform.matrix);
         });
         if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true;
-        bodies.castShadow = false; cabins.castShadow = false; scene.add(bodies, cabins);
+        bodies.castShadow = false; cabins.castShadow = false;
+        parkingFallback = new T.Group(); parkingFallback.add(bodies, cabins); scene.add(parkingFallback);
+        parkedCars = parked;
       }
-      for (let style = 0; style < infillMaterials.length; style++) {
-        for (const nearHero of [true, false]) {
-          const blocks = generated.filter(block => block.style === style && (Math.hypot(block.x + 9, block.z - 16) < 72) === nearHero);
+      const nearFallbacks: (T.InstancedMesh | undefined)[] = [];
+      const skylineCandidates = generated.filter(block => block.ring === 2 && hash(block.x + 29, block.z - 17) > .68);
+      const skylineChoice = (block: typeof generated[number]) => skylineCandidates.indexOf(block) < 0 ? -1 : skylineCandidates.indexOf(block) % 2;
+      for (const ring of [0, 1, 2] as CityRing[]) {
+        for (let style = 0; style < 5; style++) {
+          const blocks = generated.filter(block => block.style === style && block.ring === ring && skylineChoice(block) < 0);
           if (!blocks.length) continue;
-          const wall = nearHero ? infillMaterials[style] : distantMaterials[style];
+          const wall = ringMaterials[ring].blocks[style];
           const mesh = new T.InstancedMesh(blockGeometry, [wall, wall, roofMaterial, roofMaterial, wall, wall], blocks.length);
           blocks.forEach((block, i) => {
-            transform.position.set(block.x, block.height / 2 - .34, block.z);
-            transform.scale.set(block.width, block.height, block.depth);
+            const bodyHeight = block.setback ? block.height * .72 : block.height;
+            transform.position.set(block.x, bodyHeight / 2 - .34, block.z);
+            transform.scale.set(block.width, bodyHeight, block.depth);
             transform.rotation.y = (hash(block.x, block.z + 6) - .5) * .14;
             transform.updateMatrix(); mesh.setMatrixAt(i, transform.matrix);
           });
-          mesh.castShadow = nearHero; mesh.receiveShadow = nearHero; scene.add(mesh);
+          mesh.castShadow = ring === 0; mesh.receiveShadow = ring === 0; scene.add(mesh);
+          if (ring === 0) nearFallbacks[style] = mesh;
+          if (ring === 1) {
+            const stepped = blocks.filter(block => block.setback);
+            if (stepped.length) {
+              const upper = new T.InstancedMesh(blockGeometry, [wall, wall, roofMaterial, roofMaterial, wall, wall], stepped.length);
+              stepped.forEach((block, i) => {
+                const lower = block.height * .72, upperHeight = block.height - lower;
+                transform.position.set(block.x, lower + upperHeight / 2 - .34, block.z);
+                transform.scale.set(block.width * .78, upperHeight, block.depth * .78);
+                transform.rotation.y = (hash(block.x, block.z + 6) - .5) * .14;
+                transform.updateMatrix(); upper.setMatrixAt(i, transform.matrix);
+              });
+              scene.add(upper);
+            }
+          }
         }
+      }
+      const skylineFallbacks: (T.InstancedMesh | undefined)[] = [];
+      for (const variant of [0, 1]) {
+        const towers = generated.filter(block => skylineChoice(block) === variant);
+        if (!towers.length) continue;
+        const wall = ringMaterials[2].blocks[4];
+        const fallback = new T.InstancedMesh(blockGeometry, [wall, wall, roofMaterial, roofMaterial, wall, wall], towers.length);
+        towers.forEach((block, i) => {
+          transform.position.set(block.x, block.height / 2 - .34, block.z);
+          transform.scale.set(block.width, block.height, block.depth);
+          transform.rotation.y = (hash(block.x, block.z + 6) - .5) * .14;
+          transform.updateMatrix(); fallback.setMatrixAt(i, transform.matrix);
+        });
+        fallback.castShadow = false; fallback.receiveShadow = false; scene.add(fallback);
+        skylineFallbacks[variant] = fallback;
+      }
+      let cityModelsStarted = false;
+      startCityModels = () => {
+        if (cityModelsStarted || disposed) return;
+        cityModelsStarted = true;
+        const loader = new GLTFLoader();
+        const atlasPromise = textureLoader.loadAsync("/assets/city/colormap.png");
+        const variants = ["building_i", "building_j", "building_l", "building_n", "building_skyscraper_a", "building_skyscraper_c"];
+        variants.forEach((name, variant) => {
+          const near = variant < 4;
+          const blocks = near ? generated.filter(block => block.ring === 0 && block.style === variant)
+            : generated.filter(block => skylineChoice(block) === variant - 4);
+          const mapped = near ? nearbyMapped.filter(block => block.variant === variant) : [];
+          const generatedFallback = near ? nearFallbacks[variant] : skylineFallbacks[variant - 4];
+          if (!blocks.length && !mapped.length) return;
+          const fallback = new T.Group();
+          if (generatedFallback) fallback.add(generatedFallback);
+          for (const block of mapped) fallback.add(block.fallback);
+          scene.add(fallback);
+          loader.load(`/assets/city/${name}.glb`, gltf => {
+            const source = gltf.scene.getObjectByProperty("type", "Mesh") as T.Mesh | undefined;
+            if (!source) return;
+            const sourceMaterial = source.material as T.MeshStandardMaterial;
+            if (disposed) { source.geometry.dispose(); sourceMaterial.map?.dispose(); sourceMaterial.dispose(); return; }
+            source.geometry.computeBoundingBox();
+            const bounds = source.geometry.boundingBox!;
+            const size = new T.Vector3(); bounds.getSize(size);
+            if (!size.x || !size.y || !size.z) return;
+            materials.add(sourceMaterial);
+            void atlasPromise.then(atlas => {
+              if (disposed) { source.geometry.dispose(); return; }
+              textures.add(atlas);
+              const wall = near ? CITY.walls[variant] : 0xaab4ba;
+              const modelMaterial = new T.MeshStandardMaterial({
+                map: recolorCityAtlas(atlas, wall, !near),
+                roughness: near ? .74 : .39, metalness: near ? .05 : .24,
+                envMapIntensity: near ? .6 : .85,
+              });
+              materials.add(modelMaterial);
+              const detailed = new T.InstancedMesh(source.geometry, modelMaterial, blocks.length + mapped.length);
+              [...blocks, ...mapped].forEach((block, i) => {
+                transform.position.set(block.x, -.34 - bounds.min.y * block.height / size.y, block.z);
+                transform.scale.set(block.width / size.x, block.height / size.y, block.depth / size.z);
+                transform.rotation.y = (hash(block.x, block.z + 6) - .5) * .14;
+                transform.updateMatrix(); detailed.setMatrixAt(i, transform.matrix);
+                if (!near) detailed.setColorAt(i, new T.Color([0xe2e5e2, 0xd5dddf, 0xc6d1d5][Math.floor(hash(block.x, block.z) * 3)]));
+              });
+              detailed.castShadow = near; detailed.receiveShadow = near;
+              detailed.frustumCulled = false;
+              scene.add(detailed);
+              cityModelPairs.push({ detailed, fallback });
+              detailed.visible = !state.current.lite; fallback.visible = state.current.lite;
+            }).catch(() => { /* Retain the procedural building if the palette cannot load. */ });
+          }, undefined, () => { /* Keep the procedural building when a model cannot load. */ });
+        });
+        if (towerSite) loader.load("/assets/warehouse/tower.glb", gltf => {
+          if (disposed) {
+            gltf.scene.traverse(object => { if (object instanceof T.Mesh) object.geometry.dispose(); });
+            return;
+          }
+          const bounds = new T.Box3().setFromObject(gltf.scene);
+          const size = bounds.getSize(new T.Vector3());
+          const center = bounds.getCenter(new T.Vector3());
+          if (size.x < .1 || size.y < .1 || size.z < .1) return;
+          const scale = new T.Vector3(10 / size.x, 38 / size.y, 10 / size.z);
+          gltf.scene.scale.copy(scale);
+          gltf.scene.position.set(towerSite.x - center.x * scale.x, -.34 - bounds.min.y * scale.y, towerSite.z - center.z * scale.z);
+          gltf.scene.traverse(object => { if (object instanceof T.Mesh) { object.castShadow = false; object.receiveShadow = false; } });
+          scene.add(gltf.scene); towerModel = gltf.scene;
+          towerModel.visible = !state.current.lite;
+        }, undefined, () => { /* The distant skyline remains usable without the optional tower. */ });
+      };
+      if (!state.current.lite) startCityModels();
+      const warmBands: { x: number; y: number; z: number; width: number; depth: number }[] = [];
+      const coolBands: typeof warmBands = [];
+      const storefronts: { x: number; z: number; width: number; depth: number }[] = [];
+      const generatedRoofUnits: { x: number; y: number; z: number; width: number; depth: number }[] = [];
+      const waterTanks: { x: number; y: number; z: number }[] = [];
+      for (const block of generated) {
+        if (block.ring !== 0) continue;
+        const bands = block.style === 2 || block.style === 4 ? coolBands : warmBands;
+        for (let y = 2.65; y < block.height - .55; y += 2.65) {
+          bands.push({ x: block.x, y: y - .34, z: block.z, width: block.width + .13, depth: block.depth + .13 });
+        }
+        if ((block.style === 1 || block.style === 2) && block.height > 4.2) {
+          storefronts.push({ x: block.x, z: block.z, width: block.width + .07, depth: block.depth + .07 });
+        }
+        if (hash(block.x - 8, block.z + 4) > .62 && block.width > 3.8) {
+          generatedRoofUnits.push({ x: block.x + block.width * .17, y: block.height - .08, z: block.z - block.depth * .12,
+            width: Math.min(1.15, block.width * .26), depth: Math.min(.95, block.depth * .25) });
+        }
+        if (hash(block.x + 5, block.z - 9) > .87) {
+          waterTanks.push({ x: block.x - block.width * .18, y: block.height + .06, z: block.z + block.depth * .17 });
+        }
+      }
+      for (const [bands, material] of [[warmBands, mat(0xd7cdbd, .92)], [coolBands, mat(0xc8cdd0, .87)]] as const) {
+        if (!bands.length) continue;
+        const mesh = new T.InstancedMesh(blockGeometry, material, bands.length);
+        bands.forEach((band, i) => {
+          transform.position.set(band.x, band.y, band.z);
+          transform.rotation.set(0, 0, 0); transform.scale.set(band.width, .12, band.depth);
+          transform.updateMatrix(); mesh.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(mesh);
+      }
+      if (storefronts.length) {
+        const shopGlass = mat(0x83979d, .33, .18);
+        const shops = new T.InstancedMesh(blockGeometry, shopGlass, storefronts.length);
+        storefronts.forEach((front, i) => {
+          transform.position.set(front.x, .44, front.z);
+          transform.rotation.set(0, 0, 0); transform.scale.set(front.width, 1.55, front.depth);
+          transform.updateMatrix(); shops.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(shops);
+      }
+      if (generatedRoofUnits.length) {
+        const units = new T.InstancedMesh(blockGeometry, concrete, generatedRoofUnits.length);
+        generatedRoofUnits.forEach((unit, i) => {
+          transform.position.set(unit.x, unit.y, unit.z);
+          transform.rotation.set(0, i * .7, 0); transform.scale.set(unit.width, .44, unit.depth);
+          transform.updateMatrix(); units.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(units);
+      }
+      if (waterTanks.length) {
+        const tanks = new T.InstancedMesh(new T.CylinderGeometry(.3, .3, .55, 9), mat(0xb9bcb9, .81), waterTanks.length);
+        waterTanks.forEach((tank, i) => {
+          transform.position.set(tank.x, tank.y, tank.z);
+          transform.rotation.set(0, 0, 0); transform.scale.set(1, 1, 1);
+          transform.updateMatrix(); tanks.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(tanks);
+      }
+      const screenVertical: { x: number; y: number; z: number; height: number }[] = [];
+      const screenHorizontal: { x: number; y: number; z: number; width: number }[] = [];
+      for (const block of generated) {
+        if (block.ring === 2 || hash(block.x + 41, block.z - 13) < .8) continue;
+        const span = Math.min(2.1, block.width * .42);
+        const height = Math.min(4.1, block.height * .34);
+        const centerX = block.x + block.width * .17, centerY = block.height * .48;
+        const frontZ = block.z + block.depth / 2 + .11;
+        for (let slat = 0; slat < 5; slat++) {
+          screenVertical.push({ x: centerX - span / 2 + span * slat / 4, y: centerY, z: frontZ, height });
+        }
+        for (let rail = 0; rail < 3; rail++) {
+          screenHorizontal.push({ x: centerX, y: centerY - height / 2 + height * (rail + 1) / 4, z: frontZ, width: span });
+        }
+      }
+      const screenStone = mat(0xbfb6a6, .91);
+      if (screenVertical.length) {
+        const slats = new T.InstancedMesh(blockGeometry, screenStone, screenVertical.length);
+        screenVertical.forEach((slat, i) => {
+          transform.position.set(slat.x, slat.y, slat.z);
+          transform.rotation.set(0, 0, 0); transform.scale.set(.075, slat.height, .11);
+          transform.updateMatrix(); slats.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(slats);
+      }
+      if (screenHorizontal.length) {
+        const rails = new T.InstancedMesh(blockGeometry, screenStone, screenHorizontal.length);
+        screenHorizontal.forEach((rail, i) => {
+          transform.position.set(rail.x, rail.y, rail.z);
+          transform.rotation.set(0, 0, 0); transform.scale.set(rail.width, .065, .11);
+          transform.updateMatrix(); rails.setMatrixAt(i, transform.matrix);
+        });
+        scene.add(rails);
       }
       if (parks.length) {
         const lawns = new T.InstancedMesh(new T.BoxGeometry(1, .045, 1), grass, parks.length);
@@ -532,6 +860,68 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       box([.43, .11, .5], [0, .14, -.03], windscreen, car, .045);
       traffic.push({ car, angle: i * Math.PI * 2 / 14, speed: .09 + (i % 4) * .008 });
     }
+    type VehicleBatch = { meshes: T.InstancedMesh[]; moving: { trafficIndex: number; instanceIndex: number }[] };
+    const vehicleBatches: VehicleBatch[] = [];
+    let vehicleModelsStarted = false;
+    let vehicleModelsReady = false;
+    const carTransform = new T.Object3D();
+    function startVehicleModels() {
+      if (vehicleModelsStarted || !parkedCars.length || disposed) return;
+      vehicleModelsStarted = true;
+      const loader = new GLTFLoader();
+      Promise.all([
+        loader.loadAsync("/assets/warehouse/audi.glb"),
+        loader.loadAsync("/assets/warehouse/bmw.glb"),
+        loader.loadAsync("/assets/warehouse/ferrari.glb"),
+      ]).then(assets => {
+        if (disposed) {
+          assets.forEach(asset => asset.scene.traverse(object => { if (object instanceof T.Mesh) object.geometry.dispose(); }));
+          return;
+        }
+        const featuredParked = parkedCars
+          .filter(car => Math.hypot(car.x + 18, car.z - 33) < 115)
+          .sort((a, b) => Math.hypot(a.x + 18, a.z - 33) - Math.hypot(b.x + 18, b.z - 33))
+          .slice(0, 64);
+        const modelForCar = (index: number) => index % 16 === 0 ? 2 : index % 4 === 0 ? 1 : 0;
+        assets.forEach((asset, variant) => {
+          const parked = featuredParked.filter((_, index) => modelForCar(index) === variant);
+          const moving = traffic.map((_, index) => index).filter(index => modelForCar(index) === variant);
+          asset.scene.updateMatrixWorld(true);
+          const bounds = new T.Box3().setFromObject(asset.scene);
+          const size = bounds.getSize(new T.Vector3());
+          const center = bounds.getCenter(new T.Vector3());
+          const scale = new T.Vector3(.58 / size.x, .34 / size.y, 1.08 / size.z);
+          const sourceMeshes: T.Mesh[] = [];
+          asset.scene.traverse(object => { if (object instanceof T.Mesh) sourceMeshes.push(object); });
+          const meshes: T.InstancedMesh[] = [];
+          for (const source of sourceMeshes) {
+            const geometry = source.geometry.clone();
+            geometry.applyMatrix4(source.matrixWorld);
+            geometry.translate(-center.x, -bounds.min.y, -center.z);
+            geometry.scale(scale.x, scale.y, scale.z);
+            const mesh = new T.InstancedMesh(geometry, source.material, parked.length + moving.length);
+            mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = false;
+            parked.forEach((car, index) => {
+              carTransform.position.set(car.x, -.18, car.z);
+              carTransform.rotation.set(0, car.angle, 0); carTransform.scale.set(1, 1, 1);
+              carTransform.updateMatrix(); mesh.setMatrixAt(index, carTransform.matrix);
+            });
+            moving.forEach((trafficIndex, index) => {
+              const vehicle = traffic[trafficIndex];
+              carTransform.position.copy(vehicle.car.position);
+              carTransform.position.y = -.18;
+              carTransform.rotation.set(0, vehicle.car.rotation.y, 0);
+              carTransform.updateMatrix(); mesh.setMatrixAt(parked.length + index, carTransform.matrix);
+            });
+            mesh.instanceMatrix.needsUpdate = true;
+            scene.add(mesh); meshes.push(mesh);
+          }
+          sourceMeshes.forEach(source => source.geometry.dispose());
+          vehicleBatches.push({ meshes, moving: moving.map((trafficIndex, index) => ({ trafficIndex, instanceIndex: parked.length + index })) });
+        });
+        vehicleModelsReady = true;
+      }).catch(() => { /* Keep the lightweight vehicles when model loading fails. */ });
+    }
     const base = new T.Mesh(new T.CylinderGeometry(.74, 1.1, .7, 48), darkPaving);
     base.position.set(flagCenter.x, .2, flagCenter.z); base.castShadow = true; scene.add(base);
     cylinder(.095, 29, [-18, 14.8, 33], flagPole);
@@ -571,7 +961,10 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     pavingMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     textures.add(pavingMap); forecourtStone.map = pavingMap;
     box([32, .14, 14], [0, -.25, 7.2], forecourtStone).castShadow = false;
-    box([28, .3, 26], [0, -.05, -12], wood);
+    const interior = { walnut: mat(0x4a3626, .58), stone: mat(0xe6dfd0, .3), navy: mat(0x0e1621, .76),
+      gold: mat(0xb8975a, .3, .8), leather: mat(0x5a4332, .68), linen: mat(0xd9d2c2, .95) };
+    pbr(interior.stone, "marble_01", [4, 3]);
+    box([28, .3, 26], [0, -.05, -12], interior.stone);
     for (const side of [-1, 1]) {
       box([1.4, 15.1, 26], [side * 14.3, 7.4, -12], facadeStone);
       box([7.6, 14.9, 1.2], [side * 10.5, 7.4, -.4], facadeStone);
@@ -596,6 +989,15 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       for (const y of [3.75, 7.4, 11.05]) box([.3, .2, 26], [side * 15.15, y, -12], accentStone);
     }
     box([29, 15, .85], [0, 7.4, -25], facadeStone);
+    // The rear wall and ceiling are deliberately below the roof, visible from the camera inside.
+    box([22, 5.6, .18], [0, 2.8, -24.44], interior.walnut);
+    for (let x = -10.6; x <= 10.6; x += .72) box([.035, 5.5, .08], [x, 2.8, -24.31], darkStone).castShadow = false;
+    box([22, .24, 23], [0, 6.0, -12.3], interior.stone);
+    const ceilingGlow = new T.MeshBasicMaterial({ color: 0xffe6b7 }); materials.add(ceilingGlow);
+    for (const x of [-5.5, 5.5]) {
+      box([2.25, .2, 19], [x, 5.78, -12.2], interior.walnut);
+      box([.055, .025, 17.5], [x, 5.65, -12.2], ceilingGlow).castShadow = false;
+    }
     box([13.2, 9.2, .08], [0, 9.75, -.05], glass).castShadow = false;
     for (const x of [-6.45, -3.2, 0, 3.2, 6.45]) box([.16, 9.35, .28], [x, 9.8, .08], mullion);
     for (const y of [5.3, 8.55, 11.8, 14.4]) box([13.2, .18, .38], [0, y, .13], architecturalGold);
@@ -644,6 +1046,8 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       const material = new T.MeshStandardMaterial({ map: mark, color: 0xffefd2, transparent: true, depthWrite: false,
         emissive: 0xb8975a, emissiveMap: mark, emissiveIntensity: .9, roughness: .31, metalness: .4 }); materials.add(material);
       const sign = new T.Mesh(new T.PlaneGeometry(3.8, 2.38), material); sign.position.set(0, 8.75, 1.055); scene.add(sign);
+      const interiorSign = new T.Mesh(new T.PlaneGeometry(3.3, 2.05), material.clone());
+      interiorSign.position.set(0, 3.55, -24.18); scene.add(interiorSign);
       const nameCanvas = document.createElement("canvas"); nameCanvas.width = 1024; nameCanvas.height = 128;
       const nameContext = nameCanvas.getContext("2d")!;
       const metallic = nameContext.createLinearGradient(0, 0, 0, 128);
@@ -667,13 +1071,47 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       box([.12, .3, 9.4], [side * 16.1, .12, 7.85], architecturalGold).castShadow = false;
       for (const z of [7.4, 12.2]) addPalm(side * 15.1, z, .8);
     }
-    box([7.6, .28, 3.2], [0, 1.2, -11], wood, scene, .1);
-    for (const x of [-2.8, 2.8]) box([.25, 1.1, 2.1], [x, .55, -11], brass);
+    box([11.4, .045, 7.2], [0, .14, -11], interior.navy).castShadow = false;
+    box([10.2, .28, 3.45], [0, 1.2, -11], interior.walnut, scene, .1);
+    box([.045, .012, 3.25], [0, 1.352, -11], interior.gold).castShadow = false;
+    for (const x of [-3.65, 3.65]) box([.32, 1.1, 2.4], [x, .55, -11], interior.walnut);
+    // Law library on both side walls: recessed shelves and a restrained mix of bindings.
+    for (const side of [-1, 1]) {
+      for (const z of [-7.2, -12.3, -17.4]) {
+        box([.45, 4.1, 3.55], [side * 12.15, 2.05, z], interior.walnut);
+        for (const shelfY of [.7, 1.55, 2.4, 3.25]) {
+          box([.68, .09, 3.45], [side * 11.95, shelfY, z], interior.walnut);
+          for (let book = 0; book < 15; book++) {
+            const binding = [interior.leather, interior.navy, darkStone, interior.linen][(book + Math.round(z)) & 3];
+            box([.22, .56 + (book % 4) * .045, .15], [side * 11.82, shelfY + .34, z - 1.53 + book * .21], binding).castShadow = false;
+          }
+        }
+      }
+    }
+    // Linen drapes frame the front glazing without closing the view of Jeddah.
+    const curtain = new T.MeshStandardMaterial({ color: 0xd9d2c2, transparent: true, opacity: .35, side: T.DoubleSide, depthWrite: false }); materials.add(curtain);
+    for (const x of [-5.75, 5.75]) box([.65, 4.8, .025], [x, 2.4, -.35], curtain).castShadow = false;
+    for (const z of [-19, -3.3]) {
+      cylinder(.16, 1.55, [9.6, .84, z], interior.walnut);
+      for (let leaf = 0; leaf < 6; leaf++) {
+        const frond = box([.65, .7, .16], [9.6 + Math.sin(leaf * 2.4) * .5, 1.6 + (leaf % 3) * .26, z + Math.cos(leaf * 2.4) * .4], mat(0x45634b, .9));
+        frond.rotation.z = Math.sin(leaf * 2.4) * .5;
+      }
+    }
+    cylinder(.028, 3.2, [-9.5, 1.6, -20.2], flagPole);
+    const indoorFlag = new T.Mesh(new T.PlaneGeometry(1.35, .85), flagMaterial);
+    indoorFlag.position.set(-8.8, 2.65, -20.2); scene.add(indoorFlag);
     const interiorLights: T.PointLight[] = [];
     for (const x of [-6, 6]) for (const z of [-6, -16]) {
       const lamp = new T.PointLight(0xffd5a4, 35, 17, 2); lamp.position.set(x, 6.4, z); scene.add(lamp); interiorLights.push(lamp);
       box([.8, .08, .8], [x, 7.85, z], new T.MeshStandardMaterial({ color: 0xffddb0, emissive: 0xffddb0, emissiveIntensity: 2 }));
     }
+    const tableSpot = new T.SpotLight(0xffe2b0, 46, 16, .62, .8, 1);
+    tableSpot.position.set(0, 5.7, -10.5); tableSpot.target.position.set(0, 1, -11);
+    scene.add(tableSpot, tableSpot.target);
+    const wallWash = new T.PointLight(0xb8975a, 8, 8);
+    wallWash.position.set(0, 4.3, -22.5); scene.add(wallWash);
+    for (const z of [-8, -14]) box([3.1, .035, .055], [0, 5.66, z], ceilingGlow).castShadow = false;
     const modelLoader = new GLTFLoader();
     modelLoader.load("/assets/office/ArmChair_01.glb", gltf => {
       if (disposed) { gltf.scene.traverse(object => { if (object instanceof T.Mesh) object.geometry.dispose(); }); return; }
@@ -681,10 +1119,10 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       gltf.scene.scale.setScalar(1.2 / size.y);
       const scaled = new T.Box3().setFromObject(gltf.scene);
       gltf.scene.position.y = -scaled.min.y;
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 10; i++) {
         const wrapper = new T.Group(); const chair = gltf.scene.clone(true);
-        wrapper.add(chair); wrapper.position.set((i % 3 - 1) * 2.5, 0, i < 3 ? -8.3 : -13.7);
-        wrapper.rotation.y = i < 3 ? Math.PI : 0; scene.add(wrapper);
+        wrapper.add(chair); wrapper.position.set((i % 5 - 2) * 1.85, 0, i < 5 ? -8.5 : -13.5);
+        wrapper.rotation.y = i < 5 ? Math.PI : 0; scene.add(wrapper);
         chair.traverse(object => { if (object instanceof T.Mesh) { object.castShadow = true; object.receiveShadow = true; } });
       }
     });
@@ -701,10 +1139,17 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     }
     const models = [new T.Group(), new T.Group(), new T.Group()];
     models.forEach((group, i) => { group.position.set((i - 1) * 2.1, 1.6, -10.8); scene.add(group); });
-    box([.7, 1.05, .5], [0, .5, 0], glass, models[0]);
-    for (let y = .1; y < 1.1; y += .2) box([.72, .025, .52], [0, y, 0], brass, models[0]);
+    box([1.4, .06, 1.1], [0, .02, 0], interior.stone, models[0]);
+    box([.78, 1.05, .58], [0, .57, 0], wingWindow, models[0]);
+    for (let floor = 0; floor < 5; floor++) {
+      const y = .15 + floor * .2;
+      box([.85, .035, .65], [0, y, 0], interior.stone, models[0]);
+      for (const x of [-.23, .23]) box([.055, .16, .02], [x, y + .1, .31], interior.stone, models[0]);
+    }
     const contract = box([1.1, .025, .8], [0, .3, 0], paper, models[1]); contract.rotation.x = .25;
-    for (let i = 0; i < 4; i++) box([.65, .006, .01], [0, .33, -.24 + i * .12], brass, models[1]);
+    const contractLines: T.Mesh[] = [];
+    for (let i = 0; i < 4; i++) contractLines.push(box([.65, .006, .014], [0, .33, -.24 + i * .12], interior.gold, models[1]));
+    box([.2, .01, .2], [.31, .345, .22], interior.gold, models[1]);
     cylinder(.035, .9, [0, .45, 0], brass, models[2]);
     const balance = new T.Group(); balance.position.y = .88; models[2].add(balance);
     box([1.25, .04, .04], [0, 0, 0], brass, balance);
@@ -731,9 +1176,11 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       raycaster.setFromCamera(mouse, camera);
       return raycaster.intersectObjects(pickables)[0]?.object.userData.file as number | undefined;
     }
-    const move = (event: PointerEvent) => { element!.style.cursor = hit(event) === undefined ? "default" : "pointer"; };
+    let hoveredFile: number | undefined;
+    const move = (event: PointerEvent) => { hoveredFile = hit(event); element!.style.cursor = hoveredFile === undefined ? "default" : "pointer"; };
+    const leave = () => { hoveredFile = undefined; element!.style.cursor = "default"; };
     const click = (event: PointerEvent) => { const index = hit(event); if (index !== undefined) state.current.onSelect(index); };
-    element.addEventListener("pointermove", move); element.addEventListener("pointerdown", click);
+    element.addEventListener("pointermove", move); element.addEventListener("pointerleave", leave); element.addEventListener("pointerdown", click);
     let current = state.current.progress, frame = 0, previousTime = 0, currentQuality = !state.current.lite;
     let composer: EffectComposer | null = null;
     let aoPass: SSAOPass | null = null;
@@ -765,6 +1212,15 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       if (!visible || document.hidden) return;
       const delta = Math.min((time - previousTime) / 1000 || .016, .1); previousTime = time;
       const input = state.current;
+       if (!input.lite) { startCityModels(); startVehicleModels(); }
+       for (const pair of cityModelPairs) {
+         pair.detailed.visible = !input.lite;
+         pair.fallback.visible = input.lite;
+       }
+      if (towerModel) towerModel.visible = !input.lite;
+      if (parkingFallback) parkingFallback.visible = !vehicleModelsReady || input.lite;
+      traffic.forEach(vehicle => { vehicle.car.visible = !vehicleModelsReady || input.lite; });
+      vehicleBatches.forEach(batch => batch.meshes.forEach(mesh => { mesh.visible = !input.lite; }));
       if (currentQuality !== input.lite) { currentQuality = input.lite; renderer.shadowMap.enabled = !input.lite; resize(); }
       current = T.MathUtils.damp(current, input.progress, 5, delta);
       camera.position.copy(path.getPoint(current)); camera.lookAt(gaze.getPoint(current));
@@ -774,17 +1230,33 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
       sun.intensity = 4.2 - night * 3.6;
       sky.material.uniforms.sunPosition.value.y = 33 - night * 31;
       scene.backgroundIntensity = .85 - night * .62;
+      ringMaterials.forEach((ring, index) => {
+        const glow = night * [.22, .11, .035][index];
+        for (const material of [...ring.mapped, ...ring.blocks]) material.emissiveIntensity = glow;
+      });
       featureLight.intensity = 150 + night * 110;
       uplights.forEach(light => { light.intensity = 10 + night * 28; });
       interiorLights.forEach(light => { light.intensity = 35 + night * 20; });
       const inspect = T.MathUtils.smoothstep(current, .48, .55) * (1 - T.MathUtils.smoothstep(current, .73, .79));
       covers.forEach((cover, i) => { cover.rotation.z = T.MathUtils.damp(cover.rotation.z, i === input.selectedFile ? inspect * 1.8 : 0, 5, delta); });
+      folders.forEach((folder, i) => { folder.position.y = T.MathUtils.damp(folder.position.y, 1.37 + (hoveredFile === i ? .13 : 0), 8, delta); });
       models.forEach((model, i) => { const size = i === input.selectedFile ? inspect : 0; model.scale.lerp(new T.Vector3(size, size, size), .09); });
-      balance.rotation.z = Math.sin(time * .0015) * .2 * (1 - T.MathUtils.smoothstep(current, .6, .72));
+      balance.rotation.z = .32 * (1 - inspect) + Math.sin(time * .003) * .04 * inspect;
+      contractLines.forEach((line, i) => { line.material = Math.floor(time / 650) % contractLines.length === i && inspect > .2 ? interior.gold : brass; });
       for (const vehicle of traffic) {
         const angle = vehicle.angle + time * .001 * vehicle.speed;
         vehicle.car.position.set(flagCenter.x + Math.cos(angle) * 13.8, -.08, flagCenter.z + Math.sin(angle) * 13.8);
         vehicle.car.rotation.y = -angle;
+      }
+      if (vehicleModelsReady && !input.lite) for (const batch of vehicleBatches) {
+        for (const { trafficIndex, instanceIndex } of batch.moving) {
+          const vehicle = traffic[trafficIndex];
+          carTransform.position.copy(vehicle.car.position); carTransform.position.y = -.18;
+          carTransform.rotation.set(0, vehicle.car.rotation.y, 0);
+          carTransform.updateMatrix();
+          for (const mesh of batch.meshes) mesh.setMatrixAt(instanceIndex, carTransform.matrix);
+        }
+        for (const mesh of batch.meshes) mesh.instanceMatrix.needsUpdate = true;
       }
       const points = flag.geometry.attributes.position;
       for (let i = 0; i < points.count; i++) {
@@ -803,7 +1275,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     frame = requestAnimationFrame(render);
     return () => {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect();
-      element.removeEventListener("pointermove", move); element.removeEventListener("pointerdown", click);
+      element.removeEventListener("pointermove", move); element.removeEventListener("pointerleave", leave); element.removeEventListener("pointerdown", click);
       const geometries = new Set<T.BufferGeometry>();
       scene.traverse(object => { if (object instanceof T.Mesh || object instanceof T.LineSegments) { geometries.add(object.geometry); for (const material of Array.isArray(object.material) ? object.material : [object.material]) { materials.add(material); for (const value of Object.values(material)) if (value instanceof T.Texture) textures.add(value); } } });
       geometries.forEach(geometry => geometry.dispose()); textures.forEach(texture => texture.dispose()); materials.forEach(material => material.dispose());
