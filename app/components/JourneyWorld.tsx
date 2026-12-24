@@ -92,7 +92,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     sky.material.uniforms.sunPosition.value.copy(sunPosition);
     const sun = new T.DirectionalLight(0xffb967, 4.2);
     sun.position.copy(sunPosition); sun.target.position.set(-9, 0, 16);
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -78, right: 78, top: 78, bottom: -78, near: 1, far: 210 });
     sun.shadow.bias = -.00012; sun.shadow.normalBias = .045; sun.shadow.radius = 3; scene.add(sun, sun.target);
     scene.add(new T.HemisphereLight(0xc6d8e1, 0x8c8272, .4));
@@ -267,6 +267,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
         ax * .18,az * .18, cx * .18,cz * .18, dx2 * .18,dz2 * .18);
     }
     fetch("/assets/jeddah-osm.json").then(response => response.json()).then((ways: MapWay[]) => {
+      scheduleIdle(() => {
       if (disposed) return;
       const rooftopUnits: { x: number; y: number; z: number; width: number; depth: number }[] = [];
       const parapetVertices: number[] = [];
@@ -742,6 +743,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
         mesh.material.side = T.DoubleSide;
         scene.add(mesh);
       }
+      }, 2400);
     }).catch(() => { /* Keep the office journey usable if map data is unavailable. */ });
     // The King Abdullah Flagpole plaza: circular roadway, concentric paving and planted swirls.
     const flagCenter = new T.Vector3(-18, 0, 33);
@@ -1187,7 +1189,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     const leave = () => { hoveredFile = undefined; element!.style.cursor = "default"; };
     const click = (event: PointerEvent) => { const index = hit(event); if (index !== undefined) state.current.onSelect(index); };
     element.addEventListener("pointermove", move); element.addEventListener("pointerleave", leave); element.addEventListener("pointerdown", click);
-    let current = state.current.progress, frame = 0, previousTime = 0, currentQuality = !state.current.lite;
+    let current = state.current.progress, frame = 0, previousTime = 0, lastRenderTime = 0, currentQuality = !state.current.lite;
     let cityModelsScheduled = false;
     let vehicleModelsScheduled = false;
     let composer: EffectComposer | null = null;
@@ -1196,8 +1198,8 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     function createPostProcessing() {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      const ao = new SSAOPass(scene, camera, element!.clientWidth, element!.clientHeight, 12);
-      ao.kernelRadius = 3.5; ao.minDistance = .001; ao.maxDistance = .14;
+      const ao = new SSAOPass(scene, camera, element!.clientWidth, element!.clientHeight, 6);
+      ao.kernelRadius = 2.5; ao.minDistance = .001; ao.maxDistance = .14;
       aoPass = ao;
       composer.addPass(ao);
       bloomPass = new UnrealBloomPass(new T.Vector2(element!.clientWidth, element!.clientHeight), .12, .45, .92);
@@ -1218,6 +1220,8 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     function render(time: number) {
       frame = requestAnimationFrame(render);
       if (!visible || document.hidden) return;
+      if (time - lastRenderTime < 1000 / 30) return;
+      lastRenderTime = time;
       const delta = Math.min((time - previousTime) / 1000 || .016, .1); previousTime = time;
       const input = state.current;
        if (!input.lite) {

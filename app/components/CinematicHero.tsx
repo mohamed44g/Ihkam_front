@@ -31,7 +31,7 @@ export default function CinematicHero() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const setupLite = requestAnimationFrame(() => setLite(reduce || window.matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4));
+    const setupLite = requestAnimationFrame(() => setLite(reduce || window.matchMedia("(max-width: 767px)").matches));
     let cancelled = false;
     let cleanup: (() => void) | undefined;
     async function setup() {
