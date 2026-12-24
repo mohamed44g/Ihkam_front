@@ -19,25 +19,25 @@ const policyLinks = [
 ];
 
 const linkClassName =
-  "text-base leading-7 text-[var(--ivory)]/65 transition-colors hover:text-[var(--gold)]";
+  "text-base leading-7 text-[var(--ink)]/65 transition-colors hover:text-[var(--bronze)]";
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-[var(--ink)] px-5 pb-7 pt-16 text-[var(--ivory)] sm:px-8 lg:px-14 lg:pt-20">
+    <footer className="bg-[#fbf8f2] px-5 pb-7 pt-16 text-[var(--ink)] sm:px-8 lg:px-14 lg:pt-20">
       <div className="mx-auto max-w-[1400px]">
-        <div className="grid gap-12 border-b border-[var(--ivory)]/15 pb-14 lg:grid-cols-[1.25fr_.75fr_1fr_1fr]">
+        <div className="grid gap-12 border-b border-[var(--ink)]/15 pb-14 lg:grid-cols-[1.25fr_.75fr_1fr_1fr]">
           <section aria-labelledby="footer-company-title">
-            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--gold)]">إحكام القانون</p>
+            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">إحكام القانون</p>
             <h2 id="footer-company-title" className="mt-5 text-2xl font-light leading-snug">
               شركة إحكام القانون للمحاماة
             </h2>
-            <p className="mt-5 max-w-sm text-base leading-8 text-[var(--ivory)]/65">
+            <p className="mt-5 max-w-sm text-base leading-8 text-[var(--ink)]/65">
               خدمات المحاماة والاستشارات القانونية للأفراد والشركات، تشمل الاستشارات ودراسة القضايا ومراجعة العقود وصياغة المستندات وفق الأنظمة السعودية.
             </p>
           </section>
 
           <nav aria-label="روابط سريعة">
-            <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--gold)]">روابط سريعة</h2>
+            <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">روابط سريعة</h2>
             <ul className="mt-5 space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.href}>
@@ -50,7 +50,7 @@ export default function SiteFooter() {
           </nav>
 
           <nav aria-label="السياسات والأحكام">
-            <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--gold)]">السياسات والأحكام</h2>
+            <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">السياسات والأحكام</h2>
             <ul className="mt-5 space-y-2">
               {policyLinks.map((link) => (
                 <li key={link.href}>
@@ -63,22 +63,22 @@ export default function SiteFooter() {
           </nav>
 
           <section aria-labelledby="footer-contact-title">
-            <h2 id="footer-contact-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--gold)]">
+            <h2 id="footer-contact-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">
               تواصل معنا
             </h2>
-            <address className="mt-5 not-italic text-base leading-8 text-[var(--ivory)]/65">
+            <address className="mt-5 not-italic text-base leading-8 text-[var(--ink)]/65">
               <p>المملكة العربية السعودية، جدة، حي أبرق الرغامة.</p>
-              <a href="tel:+966558007772" dir="ltr" className="mt-2 block w-fit transition-colors hover:text-[var(--gold)]">
+              <a href="tel:+966558007772" dir="ltr" className="mt-2 block w-fit transition-colors hover:text-[var(--bronze)]">
                 +966 55 800 7772
               </a>
-              <a href="mailto:info@ihkam.com.sa" dir="ltr" className="mt-2 block w-fit transition-colors hover:text-[var(--gold)]">
+              <a href="mailto:info@ihkam.com.sa" dir="ltr" className="mt-2 block w-fit transition-colors hover:text-[var(--bronze)]">
                 info@ihkam.com.sa
               </a>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Abruq%20Ar%20Rughamah%2C%20Jeddah"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex border-b border-[var(--gold)] pb-1 text-sm font-semibold text-[var(--gold)]"
+                className="mt-4 inline-flex border-b border-[var(--bronze)] pb-1 text-sm font-semibold text-[var(--bronze)]"
               >
                 رابط خرائط جوجل
               </a>
@@ -86,22 +86,22 @@ export default function SiteFooter() {
           </section>
         </div>
 
-        <section aria-labelledby="official-data-title" className="grid gap-8 border-b border-[var(--ivory)]/15 py-10 md:grid-cols-2 xl:grid-cols-4">
+        <section aria-labelledby="official-data-title" className="grid gap-8 border-b border-[var(--ink)]/15 py-10 md:grid-cols-2 xl:grid-cols-4">
           <div className="xl:col-span-2">
-            <h2 id="official-data-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--gold)]">البيانات الرسمية</h2>
-            <p className="mt-4 max-w-xl text-base leading-8 text-[var(--ivory)]/65">شركة إحكام القانون للمحاماة والاستشارات القانونية.</p>
+            <h2 id="official-data-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">البيانات الرسمية</h2>
+            <p className="mt-4 max-w-xl text-base leading-8 text-[var(--ink)]/65">شركة إحكام القانون للمحاماة والاستشارات القانونية.</p>
           </div>
-          <dl className="space-y-2 text-sm leading-7 text-[var(--ivory)]/65">
-            <div><dt className="inline font-semibold text-[var(--ivory)]">الرقم الموحد: </dt><dd dir="ltr" className="inline">7055406628</dd></div>
+          <dl className="space-y-2 text-sm leading-7 text-[var(--ink)]/65">
+            <div><dt className="inline font-semibold text-[var(--ink)]">الرقم الموحد: </dt><dd dir="ltr" className="inline">7055406628</dd></div>
             <div><dt className="inline font-semibold text-[var(--ivory)]">السجل التجاري: </dt><dd className="inline">يُضاف عند توفره.</dd></div>
           </dl>
-          <dl className="space-y-2 text-sm leading-7 text-[var(--ivory)]/65">
-            <div><dt className="inline font-semibold text-[var(--ivory)]">الترخيص والجهة المرخصة: </dt><dd className="inline">تُضاف بعد اعتماد البيانات.</dd></div>
+          <dl className="space-y-2 text-sm leading-7 text-[var(--ink)]/65">
+            <div><dt className="inline font-semibold text-[var(--ink)]">الترخيص والجهة المرخصة: </dt><dd className="inline">تُضاف بعد اعتماد البيانات.</dd></div>
             <div><dt className="inline font-semibold text-[var(--ivory)]">الرقم الضريبي: </dt><dd className="inline">يُضاف عند انطباقه.</dd></div>
           </dl>
         </section>
 
-        <div className="flex flex-col gap-4 py-7 text-sm leading-7 text-[var(--ivory)]/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 py-7 text-sm leading-7 text-[var(--ink)]/55 sm:flex-row sm:items-center sm:justify-between">
           <p>جميع الحقوق محفوظة © 2026 شركة إحكام القانون للمحاماة والاستشارات القانونية.</p>
           <p>تظهر شعارات وسائل الدفع بعد تفعيل الوسائل رسمياً.</p>
         </div>

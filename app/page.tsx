@@ -92,28 +92,52 @@ const whyChooseUs = [
 const serviceJourney = [
   {
     number: "01",
+    icon: "choose",
     title: "اختر الخدمة المناسبة",
     description: "تصفح الخدمات واطلع على تفاصيلها وتكلفتها.",
   },
   {
     number: "02",
+    icon: "send",
     title: "أرسل تفاصيل طلبك",
     description:
       "أدخل بيانات التواصل ووضح موضوع الطلب وأرفق المستندات اللازمة.",
   },
   {
     number: "03",
+    icon: "confirm",
     title: "أكد الطلب وأتم الدفع",
     description:
       "راجع تفاصيل الخدمة والتكلفة النهائية بعد قبول الطلب وأكمل الدفع عبر الوسائل المتاحة.",
   },
   {
     number: "04",
+    icon: "deliver",
     title: "احصل على خدمتك القانونية",
     description:
       "استلم المخرج القانوني عبر وسيلة التسليم المحددة أو احضر الاستشارة في الموعد المؤكد.",
   },
 ] as const;
+
+function JourneyIcon({ name }: { name: (typeof serviceJourney)[number]["icon"] }) {
+  const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
+  const paths = {
+    choose: <><circle {...props} cx="21" cy="21" r="12" /><path {...props} d="m17 21 3 3 6-7M21 3v4M21 35v4M3 21h4M35 21h4" /></>,
+    send: <><path {...props} d="M5 8.5 21 4l-4.5 32L12 22 5 8.5Z" /><path {...props} d="m12 22 10-9" /></>,
+    confirm: <><rect {...props} x="8" y="5" width="26" height="34" rx="2" /><path {...props} d="M15 14h12M15 21h12m-12 7 4 4 8-9" /></>,
+    deliver: <><path {...props} d="M7 12h23l5 6v15H7zM12 12V6h13v6M7 20h28M14 26h14" /><path {...props} d="m17 31 3 3 6-7" /></>,
+  };
+  return <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" className="text-[var(--bronze)]">{paths[name]}</svg>;
+}
+
+function AudienceIcon({ company = false }: { company?: boolean }) {
+  const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
+  return company ? (
+    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="text-[var(--bronze)]"><path {...props} d="M8 41V11l16-6 16 6v30M4 41h40M16 15h4m8 0h4m-16 8h4m8 0h4m-16 8h4m8 0h4M21 41V32h6v9" /></svg>
+  ) : (
+    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="text-[var(--bronze)]"><circle {...props} cx="24" cy="15" r="7" /><path {...props} d="M10 41v-5a14 14 0 0 1 28 0v5M18 29l6 6 6-6" /></svg>
+  );
+}
 
 function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
   const commonProps = {
@@ -126,7 +150,7 @@ function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
 
   if (name === "expertise") {
     return (
-      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--sand)]">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--bronze)]">
         <path {...commonProps} d="M24 6 39 12v10c0 9.5-6.4 17.6-15 20-8.6-2.4-15-10.5-15-20V12L24 6Z" />
         <path {...commonProps} d="m17.5 24 4.2 4.2 8.8-9" />
       </svg>
@@ -135,7 +159,7 @@ function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
 
   if (name === "clarity") {
     return (
-      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--sand)]">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--bronze)]">
         <path {...commonProps} d="M8 14h32M8 24h22M8 34h16" />
         <circle {...commonProps} cx="34" cy="24" r="6" />
         <path {...commonProps} d="m38.5 28.5 4 4" />
@@ -145,7 +169,7 @@ function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
 
   if (name === "ease") {
     return (
-      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--sand)]">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--bronze)]">
         <rect {...commonProps} x="9" y="7" width="30" height="34" rx="2" />
         <path {...commonProps} d="M17 16h14M17 24h14M17 32h7M33 32h.01" />
       </svg>
@@ -153,7 +177,7 @@ function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
   }
 
   return (
-    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--sand)]">
+    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="block text-[var(--bronze)]">
       <path {...commonProps} d="M24 6 39 12v10c0 9.5-6.4 17.6-15 20-8.6-2.4-15-10.5-15-20V12L24 6Z" />
       <path {...commonProps} d="M20 23v-3a4 4 0 1 1 8 0v3M18 23h12v9H18z" />
     </svg>
@@ -201,20 +225,20 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-[var(--ink)] px-5 py-24 sm:px-8 lg:px-14 lg:py-32">
+      <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-[#fbf8f2] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-10 border-b border-white/15 pb-14 lg:grid-cols-[.75fr_1.25fr] lg:items-end">
-            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">من نحن</p>
+          <div className="grid gap-10 border-b border-[var(--ink)]/15 pb-14 lg:grid-cols-[.75fr_1.25fr] lg:items-end">
+            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">من نحن</p>
             <div>
               <h2 id="about-title" className="max-w-5xl text-[clamp(3rem,6vw,6.5rem)] font-light leading-[1.24] tracking-[-0.035em]">
                 معرفة قانونية
-                <span className="gold-text mt-[0.2em] block leading-[1.18]">تُترجم إلى حلول عملية.</span>
+                <span className="mt-[0.2em] block leading-[1.18] text-[var(--bronze)]">تُترجم إلى حلول عملية.</span>
               </h2>
             </div>
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-20">
-            <div className="max-w-3xl space-y-7 text-lg leading-9 text-white/70">
+            <div className="max-w-3xl space-y-7 text-lg leading-9 text-[var(--ink)]/70">
               <p>
                 شركة إحكام القانون للمحاماة والاستشارات القانونية، شركة سعودية متخصصة في تقديم خدمات المحاماة والاستشارات القانونية للأفراد والشركات والمنشآت، وفق الأنظمة والتشريعات المعمول بها في المملكة العربية السعودية.
               </p>
@@ -226,25 +250,26 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="border-r border-[var(--gold)]/55 pr-6 sm:pr-8">
-              <p className="text-sm font-semibold tracking-[0.16em] text-[var(--sand)]">جدة، حي أبرق الرغامة</p>
-              <p className="mt-5 max-w-sm leading-8 text-white/60">خدمات قانونية حضورياً وعن بُعد، وفق آلية عمل واضحة وسهلة الوصول.</p>
-              <a href="#services" className="mt-9 inline-flex bg-[var(--gold)] px-7 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
+            <div className="border-r border-[var(--bronze)]/35 pr-6 sm:pr-8">
+              <p className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">جدة، حي أبرق الرغامة</p>
+              <p className="mt-5 max-w-sm leading-8 text-[var(--ink)]/65">خدمات قانونية حضورياً وعن بُعد، وفق آلية عمل واضحة وسهلة الوصول.</p>
+              <a href="#services" className="mt-9 inline-flex items-center gap-3 border-b border-[var(--bronze)] pb-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]">
                 استكشف خدماتنا
+                <span aria-hidden="true">←</span>
               </a>
             </div>
           </div>
 
-          <div className="mt-20 grid gap-px bg-white/15 md:grid-cols-2">
-            <article className="bg-[var(--ink)] p-8 sm:p-10">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">رؤيتنا</p>
-              <p className="mt-6 max-w-xl text-xl leading-9 text-white/75">
+          <div className="mt-20 grid gap-10 md:grid-cols-2 md:gap-16">
+            <article className="border-t border-[var(--ink)]/15 pt-6">
+              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رؤيتنا</p>
+              <p className="mt-5 max-w-xl text-xl leading-9 text-[var(--ink)]/75">
                 أن نكون وجهة قانونية موثوقة للأفراد وقطاع الأعمال في المملكة العربية السعودية، من خلال خدمات تجمع بين المعرفة المتخصصة وجودة المخرجات وكفاءة التنفيذ.
               </p>
             </article>
-            <article className="bg-[var(--ink)] p-8 sm:p-10">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">رسالتنا</p>
-              <p className="mt-6 max-w-xl text-xl leading-9 text-white/75">
+            <article className="border-t border-[var(--ink)]/15 pt-6">
+              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رسالتنا</p>
+              <p className="mt-5 max-w-xl text-xl leading-9 text-[var(--ink)]/75">
                 تقديم خدمات قانونية دقيقة وعملية تساعد عملاءنا على فهم حقوقهم والتزاماتهم وتنظيم علاقاتهم التعاقدية واتخاذ قراراتهم على أسس قانونية واضحة.
               </p>
             </article>
@@ -252,30 +277,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="why-us" aria-labelledby="why-us-title" className="scroll-mt-24 bg-[#15120f] px-5 py-24 sm:px-8 lg:px-14 lg:py-32">
+      <section id="why-us" aria-labelledby="why-us-title" className="scroll-mt-24 bg-white px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="mb-12 flex flex-col gap-5 border-b border-white/15 pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-12 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">لماذا تختارنا</p>
+              <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">لماذا تختارنا</p>
               <h2 id="why-us-title" className="text-[clamp(2.5rem,5vw,5.5rem)] font-light leading-tight">شراكة قانونية تقوم على الثقة.</h2>
             </div>
-            <p className="max-w-lg leading-8 text-white/60">خبرة قانونية واضحة وسهلة الوصول، تبدأ بفهم طلبك وتحافظ على خصوصية تفاصيله.</p>
+            <p className="max-w-lg leading-8 text-[var(--ink)]/65">خبرة قانونية واضحة وسهلة الوصول، تبدأ بفهم طلبك وتحافظ على خصوصية تفاصيله.</p>
           </div>
-          <div className="grid gap-px bg-white/15 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
             {whyChooseUs.map((feature) => (
-              <article key={feature.title} className="min-h-80 bg-[#15120f] p-8 sm:p-10">
-                <div className="text-[var(--sand)]">
+              <article key={feature.title} className="min-h-64 border-t border-[var(--ink)]/15 pt-6">
+                <div className="text-[var(--bronze)]">
                   <WhyUsIcon name={feature.icon} />
                 </div>
-                <h3 className="mt-12 text-2xl font-semibold leading-snug text-[var(--ivory)]">{feature.title}</h3>
-                <p className="mt-5 leading-8 text-white/60">{feature.description}</p>
+                <h3 className="mt-7 text-2xl font-semibold leading-snug">{feature.title}</h3>
+                <p className="mt-4 leading-8 text-[var(--ink)]/65">{feature.description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-24 bg-[var(--paper)] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
+      <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-24 bg-[#f4eee5] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
           <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
             <div>
@@ -292,15 +317,18 @@ export default function Home() {
             </p>
           </div>
 
-          <ol className="relative mt-14 grid gap-0 border border-[var(--ink)]/15 lg:grid-cols-4">
+          <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {serviceJourney.map((step, index) => (
-              <li key={step.number} className="relative min-h-[19rem] border-b border-[var(--ink)]/15 p-7 last:border-b-0 md:p-8 lg:min-h-[22rem] lg:border-b-0 lg:border-l lg:border-[var(--ink)]/15 lg:last:border-l-0">
-                <span className="font-display text-5xl font-light leading-none text-[var(--bronze)]/80">{step.number}</span>
-                <span aria-hidden="true" className="absolute left-7 top-10 h-px w-10 bg-[var(--bronze)]/60 md:left-8" />
-                <h3 className="mt-16 max-w-[15rem] text-2xl font-semibold leading-snug">{step.title}</h3>
-                <p className="mt-5 max-w-xs leading-8 text-[var(--ink)]/65">{step.description}</p>
+              <li key={step.number} className="relative min-h-64 border-t border-[var(--ink)]/20 pt-6">
+                <div className="flex items-center gap-4">
+                  <span className="font-display text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">{step.number}</span>
+                  <span aria-hidden="true" className="h-px w-12 bg-[var(--bronze)]/50" />
+                </div>
+                <JourneyIcon name={step.icon} />
+                <h3 className="mt-5 max-w-[15rem] text-2xl font-semibold leading-snug">{step.title}</h3>
+                <p className="mt-4 max-w-xs leading-8 text-[var(--ink)]/65">{step.description}</p>
                 {index < serviceJourney.length - 1 && (
-                  <span aria-hidden="true" className="absolute -bottom-px right-7 h-px w-8 bg-[var(--bronze)] lg:right-auto lg:-left-px lg:bottom-auto lg:top-1/2 lg:h-8 lg:w-px" />
+                  <span aria-hidden="true" className="absolute left-0 top-[-2px] hidden h-[3px] w-10 bg-[var(--bronze)] lg:block" />
                 )}
               </li>
             ))}
@@ -308,11 +336,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="audiences-title" className="bg-[#15120f] px-5 py-24 sm:px-8 lg:px-14 lg:py-32">
+      <section aria-labelledby="audiences-title" className="bg-[#fbf8f2] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 border-b border-white/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
             <div>
-              <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">
+              <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
                 نطاق خدماتنا
               </p>
@@ -320,43 +348,45 @@ export default function Home() {
                 خدمات قانونية للأفراد وقطاع الأعمال
               </h2>
             </div>
-            <p className="max-w-xl leading-8 text-white/60 lg:justify-self-end lg:text-lg">
+            <p className="max-w-xl leading-8 text-[var(--ink)]/65 lg:justify-self-end lg:text-lg">
               حلول قانونية عملية تناسب احتياجاتك الشخصية أو متطلبات منشأتك، وفق نطاق واضح ومخرجات محددة.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-px bg-white/15 lg:grid-cols-2">
-            <article className="bg-[#15120f] p-8 sm:p-12">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">للأفراد</p>
-              <h3 className="mt-12 text-[clamp(2rem,3vw,3rem)] font-light leading-tight text-[var(--ivory)]">للأفراد</h3>
-              <p className="mt-7 max-w-xl text-lg leading-9 text-white/65">
+          <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
+            <article className="border-t border-[var(--ink)]/15 pt-7">
+              <AudienceIcon />
+              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للأفراد</p>
+              <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">حلول قانونية لحياتك</h3>
+              <p className="mt-5 max-w-xl text-lg leading-9 text-[var(--ink)]/65">
                 نساعدك على فهم حقوقك والتزاماتك ودراسة المسائل القانونية المرتبطة بشؤونك الشخصية والتعاقدية وإعداد المستندات اللازمة لاتخاذ قرارات مدروسة.
               </p>
             </article>
-            <article className="bg-[#15120f] p-8 sm:p-12">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">للشركات والمنشآت</p>
-              <h3 className="mt-12 text-[clamp(2rem,3vw,3rem)] font-light leading-tight text-[var(--ivory)]">للشركات والمنشآت</h3>
-              <p className="mt-7 max-w-xl text-lg leading-9 text-white/65">
+            <article className="border-t border-[var(--ink)]/15 pt-7">
+              <AudienceIcon company />
+              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للشركات والمنشآت</p>
+              <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">دعم قانوني لأعمالك</h3>
+              <p className="mt-5 max-w-xl text-lg leading-9 text-[var(--ink)]/65">
                 ندعم أعمالك من خلال الاستشارات وصياغة العقود والاتفاقيات ومراجعة المستندات، بما يساعد على تنظيم العلاقات التعاقدية وإدارة المخاطر القانونية.
               </p>
             </article>
           </div>
 
-          <div className="mt-16 grid gap-10 border border-[var(--gold)]/45 bg-[var(--ink)] px-7 py-10 sm:p-12 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
+          <div className="mt-20 grid gap-8 border-t border-[var(--bronze)]/35 pt-9 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
             <div>
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">لنبدأ من هنا</p>
+              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">لنبدأ من هنا</p>
               <h3 className="mt-5 max-w-3xl text-[clamp(2.25rem,4.5vw,4.7rem)] font-light leading-[1.16] tracking-[-0.035em]">
                 اتخذ قرارك على أساس قانوني واضح
               </h3>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-white/65">
+              <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--ink)]/65">
                 تحدث مع فريقنا حول احتياجاتك القانونية واختر الخدمة المناسبة لطبيعة موضوعك.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-start">
-              <a href="/request" className="inline-flex justify-center bg-[var(--gold)] px-7 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)]">
+              <a href="/request" className="inline-flex justify-center border-b border-[var(--bronze)] px-1 py-3 text-sm font-semibold transition-colors hover:text-[var(--bronze)]">
                 احجز استشارتك
               </a>
-              <a href="#contact" className="inline-flex justify-center border border-[var(--sand)]/70 px-7 py-4 text-sm font-semibold text-[var(--sand)] transition-colors hover:bg-[var(--sand)] hover:text-[var(--ink)]">
+              <a href="#contact" className="inline-flex justify-center border-b border-[var(--ink)]/30 px-1 py-3 text-sm font-semibold transition-colors hover:border-[var(--bronze)] hover:text-[var(--bronze)]">
                 تواصل معنا
               </a>
             </div>
@@ -364,31 +394,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-[var(--ink)] px-5 py-24 sm:px-8 lg:px-14 lg:py-32">
+      <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--sand)]">الأسئلة الشائعة</p>
+            <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">الأسئلة الشائعة</p>
             <h2 id="faq-title" className="text-[clamp(2.5rem,5vw,5.5rem)] font-light leading-[1.08]">كل ما تحتاج معرفته قبل الطلب.</h2>
           </div>
-          <div className="divide-y divide-white/15 border-y border-white/15">
+          <div className="divide-y divide-[var(--ink)]/15 border-y border-[var(--ink)]/15">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-8 text-lg font-semibold text-[var(--ivory)] marker:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-8 text-lg font-semibold marker:hidden">
                   {faq.question}
-                  <span aria-hidden="true" className="text-2xl font-light text-[var(--sand)] transition-transform group-open:rotate-45">+</span>
+                  <span aria-hidden="true" className="text-2xl font-light text-[var(--bronze)] transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="max-w-2xl pt-5 leading-8 text-white/60">{faq.answer}</p>
+                <p className="max-w-2xl pt-5 leading-8 text-[var(--ink)]/65">{faq.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 bg-[var(--gold)] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
+      <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 bg-[#f4eee5] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
           <div className="grid gap-8 border-b border-[var(--ink)]/20 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
             <div>
-              <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--ink)]/65">
+              <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
                 تواصل معنا
               </p>
@@ -396,7 +426,7 @@ export default function Home() {
                 كيف يمكننا مساعدتك؟
               </h2>
             </div>
-            <p className="max-w-2xl text-lg leading-9 text-[var(--ink)]/75 lg:justify-self-end">
+            <p className="max-w-2xl text-lg leading-9 text-[var(--ink)]/70 lg:justify-self-end">
               تواصل مع فريق شركة إحكام القانون للمحاماة للاستفسار عن الخدمات أو متابعة طلب قائم أو ترتيب موعد استشارة قانونية.
             </p>
           </div>
@@ -449,7 +479,7 @@ export default function Home() {
           </div>
 
           <div className="mt-16 grid gap-8 lg:grid-cols-[1.35fr_.65fr]">
-            <div className="overflow-hidden border border-[var(--ink)]/25 bg-[var(--paper)]">
+              <div className="overflow-hidden border-y border-[var(--ink)]/20 bg-[var(--paper)]">
               <iframe
                 title="موقع شركة إحكام القانون في جدة"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31398.558626789538!2d39.26641343853329!3d21.50204508714925!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x15c3cd6570e74809%3A0x5b571f7903ac61f8!2sAbruq%20Ar%20Rughamah%2C%20Jeddah!5e1!3m2!1sen!2ssa!4v1795454914120!5m2!1sen!2ssa"
@@ -459,7 +489,7 @@ export default function Home() {
                 allowFullScreen
               />
             </div>
-            <aside className="border border-[var(--ink)]/25 p-7 sm:p-10">
+            <aside className="border-t border-[var(--ink)]/20 pt-7 sm:pt-10">
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--ink)]/60">الشكاوى والمقترحات</p>
               <p className="mt-6 text-xl leading-9">يمكنك إرسال شكوى أو مقترح عبر قنوات التواصل الرسمية مع توضيح الموضوع ورقم الطلب إن وجد، ليتم تسجيله ومراجعته والتواصل معك بشأنه.</p>
               <a href="mailto:info@ihkam.com.sa?subject=%D8%B4%D9%83%D9%88%D9%89%20%D8%A3%D9%88%20%D9%85%D9%82%D8%AA%D8%B1%D8%AD" className="mt-8 inline-flex border border-[var(--ink)]/70 px-6 py-3 text-sm font-semibold transition-colors hover:bg-[var(--ink)] hover:text-[var(--ivory)]">أرسل شكوى أو مقترحاً</a>
