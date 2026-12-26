@@ -1,3 +1,4 @@
+import Image from "next/image";
 import HeroExperience from "./components/CinematicHero";
 import ContactInquiryForm from "./components/ContactInquiryForm";
 import SiteNavigation from "./components/SiteNavigation";
@@ -92,43 +93,28 @@ const whyChooseUs = [
 const serviceJourney = [
   {
     number: "01",
-    icon: "choose",
     title: "اختر الخدمة المناسبة",
     description: "تصفح الخدمات واطلع على تفاصيلها وتكلفتها.",
   },
   {
     number: "02",
-    icon: "send",
     title: "أرسل تفاصيل طلبك",
     description:
       "أدخل بيانات التواصل ووضح موضوع الطلب وأرفق المستندات اللازمة.",
   },
   {
     number: "03",
-    icon: "confirm",
     title: "أكد الطلب وأتم الدفع",
     description:
       "راجع تفاصيل الخدمة والتكلفة النهائية بعد قبول الطلب وأكمل الدفع عبر الوسائل المتاحة.",
   },
   {
     number: "04",
-    icon: "deliver",
     title: "احصل على خدمتك القانونية",
     description:
       "استلم المخرج القانوني عبر وسيلة التسليم المحددة أو احضر الاستشارة في الموعد المؤكد.",
   },
 ] as const;
-
-function JourneyIcon({ name }: { name: (typeof serviceJourney)[number]["icon"] }) {
-  const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
-  const paths = {
-    choose: <><circle {...props} cx="21" cy="21" r="12" /><path {...props} d="m17 21 3 3 6-7M21 3v4M21 35v4M3 21h4M35 21h4" /></>,
-    send: <><path {...props} d="M5 8.5 21 4l-4.5 32L12 22 5 8.5Z" /><path {...props} d="m12 22 10-9" /></>,
-    confirm: <><rect {...props} x="8" y="5" width="26" height="34" rx="2" /><path {...props} d="M15 14h12M15 21h12m-12 7 4 4 8-9" /></>,
-    deliver: <><path {...props} d="M7 12h23l5 6v15H7zM12 12V6h13v6M7 20h28M14 26h14" /><path {...props} d="m17 31 3 3 6-7" /></>,
-  };
-  return <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" className="text-[var(--bronze)]">{paths[name]}</svg>;
-}
 
 function AudienceIcon({ company = false }: { company?: boolean }) {
   const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
@@ -136,20 +122,6 @@ function AudienceIcon({ company = false }: { company?: boolean }) {
     <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="text-[var(--bronze)]"><path {...props} d="M8 41V11l16-6 16 6v30M4 41h40M16 15h4m8 0h4m-16 8h4m8 0h4m-16 8h4m8 0h4M21 41V32h6v9" /></svg>
   ) : (
     <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" className="text-[var(--bronze)]"><circle {...props} cx="24" cy="15" r="7" /><path {...props} d="M10 41v-5a14 14 0 0 1 28 0v5M18 29l6 6 6-6" /></svg>
-  );
-}
-
-function FirmIllustration() {
-  return (
-    <svg viewBox="0 0 360 300" role="img" aria-label="رسم خطي لميزان العدالة" className="h-auto w-full max-w-[360px] text-[var(--bronze)]">
-      <circle cx="180" cy="150" r="118" fill="none" stroke="currentColor" strokeOpacity=".15" />
-      <circle cx="180" cy="150" r="94" fill="none" stroke="currentColor" strokeOpacity=".24" />
-      <path d="M180 61v155m-44 0h88m-71-132h54m-27-24v24m-55 30 55-30 55 30M106 120l-25 47h50l-25-47Zm148 0-25 47h50l-25-47Zm-148 47c4 15 46 15 50 0m48 0c4 15 46 15 50 0m-99 49h50" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
-      <path d="M180 47v14" stroke="currentColor" strokeLinecap="round" strokeWidth="4" />
-      <circle cx="180" cy="45" r="7" fill="currentColor" />
-      <path d="M79 247h202" stroke="currentColor" strokeOpacity=".25" />
-      <circle cx="98" cy="247" r="3" fill="currentColor" /><circle cx="262" cy="247" r="3" fill="currentColor" />
-    </svg>
   );
 }
 
@@ -224,7 +196,7 @@ export default function Home() {
         />
 
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-10 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[1fr_1.45fr] lg:items-end">
+          <div className="grid gap-10 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[1fr_1.45fr] lg:items-end" data-aos="fade-up">
             <div>
               <p className="mb-4 flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
@@ -250,43 +222,48 @@ export default function Home() {
 
       <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-[#fbf8f2] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-10 border-b border-[var(--ink)]/15 pb-14 lg:grid-cols-[.75fr_1.25fr] lg:items-end">
-            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">من نحن</p>
-            <div>
-              <h2 id="about-title" className="max-w-5xl text-[clamp(3rem,6vw,6.5rem)] font-light leading-[1.24] tracking-[-0.035em]">
-                معرفة قانونية
-                <span className="mt-[0.2em] block leading-[1.18] text-[var(--bronze)]">تُترجم إلى حلول عملية.</span>
-              </h2>
-            </div>
+          <div className="mb-12 flex items-center justify-end gap-4" data-aos="fade-up">
+            <p className="text-sm font-semibold tracking-[0.18em] text-[var(--ink)]">من نحن</p>
+            <span aria-hidden="true" className="h-px w-12 bg-[var(--bronze)]" />
           </div>
 
-          <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-20">
-            <div className="max-w-3xl">
-              <p className="border-r-2 border-[var(--bronze)] pr-5 text-[clamp(1.35rem,2.1vw,1.85rem)] font-light leading-[1.9] text-[var(--ink)]">
-                شركة سعودية متخصصة في المحاماة والاستشارات القانونية للأفراد والشركات والمنشآت، وفق الأنظمة المعمول بها في المملكة.
+          <div className="grid items-center gap-14 lg:grid-cols-[1fr_.95fr] lg:gap-20">
+            <div className="max-w-3xl" data-aos="fade-up" data-aos-delay="100">
+              <h2 id="about-title" className="text-[clamp(2.8rem,5vw,5.6rem)] font-semibold leading-[1.2] tracking-[-0.035em]">
+                نبني قراراتك بثقة،
+                <span className="mt-2 block text-[var(--bronze)]">ونصون حقوقك غدًا.</span>
+              </h2>
+              <p className="mt-8 border-r-2 border-[var(--bronze)] pr-5 text-lg leading-9 text-[var(--ink)]/75">
+                شركة إحكام القانون للمحاماة والاستشارات القانونية شركة سعودية متخصصة في خدمة الأفراد وقطاع الأعمال وفق الأنظمة المعمول بها في المملكة.
               </p>
-              <p className="mt-7 text-lg leading-9 text-[var(--ink)]/65">
-                نبدأ بفهم احتياج العميل وتفاصيل موضوعه، ثم نقدم الاستشارة أو نعد العقود والمذكرات والمستندات بما يلائم طبيعة الطلب وأهدافه.
+              <p className="mt-5 text-base leading-8 text-[var(--ink)]/65">
+                ندرس تفاصيل كل موضوع ونفهم احتياج العميل قبل تقديم الاستشارة أو إعداد العقود والمذكرات والمستندات المناسبة.
               </p>
-              <p className="mt-5 text-lg leading-9 text-[var(--ink)]/65">
-                من مقرنا في جدة، حي أبرق الرغامة، نقدم خدماتنا حضورياً وعن بُعد ضمن آلية عمل منظمة وسهلة الوصول.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[var(--ink)]/12 pt-5 text-sm font-medium text-[var(--ink)]/65">
-                <span>المحاماة</span><span aria-hidden="true" className="size-1 rounded-full bg-[var(--bronze)]" />
-                <span>الاستشارات</span><span aria-hidden="true" className="size-1 rounded-full bg-[var(--bronze)]" />
-                <span>الخدمات القانونية الرقمية</span>
+              <div className="mt-8 border-r-2 border-[var(--bronze)] bg-white/75 px-6 py-5 text-base font-medium leading-8 text-[var(--ink)]">
+                جودة العمل القانوني تبدأ بفهم دقيق، وتواصل واضح، ومخرجات عملية.
               </div>
-            </div>
-
-            <div className="relative flex flex-col items-center justify-center border-r border-[var(--bronze)]/25 pr-6 text-center sm:pr-8 lg:items-end lg:text-right">
-              <FirmIllustration />
-              <div className="mt-4 flex items-center gap-3 text-sm text-[var(--ink)]/60">
-                <span className="h-px w-7 bg-[var(--bronze)]" />
-                جدة، حي أبرق الرغامة
-              </div>
-              <a href="#services" className="mt-6 inline-flex items-center gap-3 border-b border-[var(--bronze)] pb-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]">
+              <a href="#services" className="mt-7 inline-flex items-center gap-3 border-b border-[var(--bronze)] pb-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]">
                 استكشف خدماتنا <span aria-hidden="true">←</span>
               </a>
+            </div>
+
+            <div className="relative mx-auto w-full max-w-[600px] lg:mx-0" data-aos="fade-left" data-aos-delay="180">
+              <span aria-hidden="true" className="absolute -left-3 -top-3 z-0 h-28 w-28 border-l border-t border-[var(--gold)] sm:-left-5 sm:-top-5 sm:h-40 sm:w-40" />
+              <div className="relative z-10 aspect-[4/5] overflow-hidden bg-[#d9d1c5] shadow-[0_25px_70px_rgba(28,20,12,.13)]">
+                <Image
+                  src="/assets/about-ehkam-office.jpg"
+                  alt="مدخل مكتب شركة إحكام القانون للمحاماة والاستشارات القانونية"
+                  width={1200}
+                  height={1600}
+                  sizes="(max-width: 1024px) 100vw, 44vw"
+                  className="h-full w-full object-cover object-center"
+                />
+                <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 bg-gradient-to-t from-[#080c14]/95 via-[#080c14]/85 to-transparent px-4 pb-6 pt-16 text-center text-white sm:px-7 sm:pb-8">
+                  {["المعرفة", "السرية", "الوضوح"].map((value, index) => (
+                    <div key={value} className={`px-2 text-sm font-semibold sm:text-base ${index ? "border-r border-white/25" : ""}`}>{value}</div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -297,7 +274,7 @@ export default function Home() {
               <span className="hidden text-xs tracking-[0.16em] text-[var(--ink)]/40 sm:inline">رؤيتنا في العمل القانوني</span>
             </div>
             <div className="mt-8 grid gap-0 border-y border-[var(--ink)]/15 md:grid-cols-2">
-              <article className="relative py-8 md:pl-12 md:py-10">
+              <article className="relative py-8 md:pl-12 md:py-10" data-aos="fade-up">
                 <div className="flex items-center justify-between gap-5">
                   <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رؤيتنا</p>
                   <PurposeIcon />
@@ -307,7 +284,7 @@ export default function Home() {
                   أن نكون وجهة قانونية موثوقة للأفراد وقطاع الأعمال في المملكة، بخدمات تجمع المعرفة المتخصصة وجودة المخرجات وكفاءة التنفيذ.
                 </p>
               </article>
-              <article className="relative border-t border-[var(--ink)]/15 py-8 md:border-r md:border-t-0 md:pr-12 md:py-10">
+              <article className="relative border-t border-[var(--ink)]/15 py-8 md:border-r md:border-t-0 md:pr-12 md:py-10" data-aos="fade-up" data-aos-delay="120">
                 <div className="flex items-center justify-between gap-5">
                   <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رسالتنا</p>
                   <PurposeIcon mission />
@@ -324,7 +301,7 @@ export default function Home() {
 
       <section id="why-us" aria-labelledby="why-us-title" className="scroll-mt-24 bg-white px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="mb-12 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-12 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-10 sm:flex-row sm:items-end sm:justify-between" data-aos="fade-up">
             <div>
               <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">لماذا تختارنا</p>
               <h2 id="why-us-title" className="text-[clamp(2.5rem,5vw,5.5rem)] font-light leading-tight">شراكة قانونية تقوم على الثقة.</h2>
@@ -332,8 +309,8 @@ export default function Home() {
             <p className="max-w-lg leading-8 text-[var(--ink)]/65">خبرة قانونية واضحة وسهلة الوصول، تبدأ بفهم طلبك وتحافظ على خصوصية تفاصيله.</p>
           </div>
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-            {whyChooseUs.map((feature) => (
-              <article key={feature.title} className="relative min-h-64 border-t border-[var(--ink)]/15 pt-6">
+            {whyChooseUs.map((feature, index) => (
+              <article key={feature.title} className="relative min-h-64 border-t border-[var(--ink)]/15 pt-6" data-aos="fade-up" data-aos-delay={index * 100}>
                 <span aria-hidden="true" className="absolute -top-px right-0 h-[2px] w-12 bg-[var(--bronze)]" />
                 <div className="grid size-14 place-items-center rounded-full bg-[var(--paper)] text-[var(--bronze)]">
                   <WhyUsIcon name={feature.icon} />
@@ -348,7 +325,7 @@ export default function Home() {
 
       <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-24 bg-[#f4eee5] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end" data-aos="fade-up">
             <div>
               <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
@@ -365,12 +342,11 @@ export default function Home() {
 
           <ol className="relative mt-14 grid gap-x-9 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {serviceJourney.map((step, index) => (
-              <li key={step.number} className="relative min-h-64 pt-2">
+              <li key={step.number} className="relative min-h-64 pt-2" data-aos="fade-up" data-aos-delay={index * 90}>
                 <div className="relative mb-7 flex h-11 items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-full border border-[var(--bronze)]/50 bg-[#f4eee5] font-display text-xs font-semibold tracking-[0.08em] text-[var(--bronze)]">{step.number}</span>
-                  {index < serviceJourney.length - 1 && <span aria-hidden="true" className="h-px flex-1 bg-[var(--bronze)]/30 lg:block" />}
+                  {index < serviceJourney.length - 1 && <span aria-hidden="true" className="hidden h-px flex-1 bg-[var(--bronze)]/30 lg:block" />}
                 </div>
-                <div className="absolute right-0 top-[4.4rem] text-[var(--bronze)]"><JourneyIcon name={step.icon} /></div>
                 <h3 className="mt-9 max-w-[15rem] text-2xl font-semibold leading-snug">{step.title}</h3>
                 <p className="mt-4 max-w-xs leading-8 text-[var(--ink)]/65">{step.description}</p>
                 {index < serviceJourney.length - 1 && (
@@ -384,7 +360,7 @@ export default function Home() {
 
       <section aria-labelledby="audiences-title" className="bg-[#fbf8f2] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <div className="grid gap-8 border-b border-[var(--ink)]/15 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end" data-aos="fade-up">
             <div>
               <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
@@ -400,7 +376,7 @@ export default function Home() {
           </div>
 
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
-            <article className="relative border-t border-[var(--ink)]/15 pt-7">
+            <article className="relative border-t border-[var(--ink)]/15 pt-7" data-aos="fade-up">
               <AudienceIcon />
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للأفراد</p>
               <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">حلول قانونية لحياتك</h3>
@@ -408,7 +384,7 @@ export default function Home() {
                 نساعدك على فهم حقوقك والتزاماتك ودراسة المسائل القانونية المرتبطة بشؤونك الشخصية والتعاقدية وإعداد المستندات اللازمة لاتخاذ قرارات مدروسة.
               </p>
             </article>
-            <article className="relative border-t border-[var(--ink)]/15 pt-7 lg:border-r lg:pr-12">
+            <article className="relative border-t border-[var(--ink)]/15 pt-7 lg:border-r lg:pr-12" data-aos="fade-up" data-aos-delay="120">
               <AudienceIcon company />
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للشركات والمنشآت</p>
               <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">دعم قانوني لأعمالك</h3>
@@ -418,7 +394,7 @@ export default function Home() {
             </article>
           </div>
 
-          <div className="mt-20 grid gap-8 border-t border-[var(--bronze)]/35 pt-9 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
+          <div className="mt-20 grid gap-8 border-t border-[var(--bronze)]/35 pt-9 lg:grid-cols-[1.25fr_.75fr] lg:items-end" data-aos="fade-up">
             <div>
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">لنبدأ من هنا</p>
               <h3 className="mt-5 max-w-3xl text-[clamp(2.25rem,4.5vw,4.7rem)] font-light leading-[1.16] tracking-[-0.035em]">
@@ -442,13 +418,13 @@ export default function Home() {
 
       <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[.8fr_1.2fr]">
-          <div>
+            <div data-aos="fade-up">
             <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">الأسئلة الشائعة</p>
             <h2 id="faq-title" className="text-[clamp(2.5rem,5vw,5.5rem)] font-light leading-[1.08]">كل ما تحتاج معرفته قبل الطلب.</h2>
           </div>
           <div className="grid gap-x-12 lg:grid-cols-2">
             {[faqs.slice(0, 7), faqs.slice(7)].map((column, columnIndex) => (
-              <div key={columnIndex} className="divide-y divide-[var(--ink)]/15 border-y border-[var(--ink)]/15">
+              <div key={columnIndex} className="divide-y divide-[var(--ink)]/15 border-y border-[var(--ink)]/15" data-aos="fade-up" data-aos-delay={columnIndex * 120}>
             {column.map((faq) => (
               <details key={faq.question} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-8 text-lg font-semibold marker:hidden">
@@ -466,7 +442,7 @@ export default function Home() {
 
       <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 bg-[#f4eee5] px-5 py-24 text-[var(--ink)] sm:px-8 lg:px-14 lg:py-32">
         <div className="mx-auto max-w-[1400px]">
-          <div className="grid gap-8 border-b border-[var(--ink)]/20 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <div className="grid gap-8 border-b border-[var(--ink)]/20 pb-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end" data-aos="fade-up">
             <div>
               <p className="mb-4 flex items-center gap-3 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">
                 <span className="h-px w-9 bg-current" />
@@ -482,7 +458,7 @@ export default function Home() {
           </div>
 
           <div className="mt-14 grid gap-14 lg:grid-cols-[.85fr_1.15fr]">
-            <div>
+            <div data-aos="fade-up">
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--ink)]/60">بيانات التواصل</p>
               <h3 className="mt-5 text-3xl font-light leading-snug">شركة إحكام القانون للمحاماة والاستشارات القانونية</h3>
 
@@ -520,7 +496,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div>
+            <div data-aos="fade-up" data-aos-delay="120">
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--ink)]/60">أرسل استفسارك</p>
               <h3 className="mt-5 text-3xl font-light leading-snug">سنساعدك في الوصول إلى الخدمة المناسبة.</h3>
               <p className="mt-4 max-w-2xl leading-8 text-[var(--ink)]/70">أكمل النموذج التالي وسيتواصل معك الفريق المختص خلال ساعات العمل.</p>
@@ -528,7 +504,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-16 grid gap-8 lg:grid-cols-[1.35fr_.65fr]">
+          <div className="mt-16 grid gap-8 lg:grid-cols-[1.35fr_.65fr]" data-aos="fade-up">
               <div className="overflow-hidden border-y border-[var(--ink)]/20 bg-[var(--paper)]">
               <iframe
                 title="موقع شركة إحكام القانون في جدة"

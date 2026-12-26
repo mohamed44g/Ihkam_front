@@ -66,9 +66,9 @@ function ServiceIcon({ appointment }: { appointment: boolean }) {
   );
 }
 
-function ServiceCard({ service }: { service: LegalService }) {
+function ServiceCard({ service, index }: { service: LegalService; index: number }) {
   return (
-    <article className="group flex min-h-full flex-col border-t border-[var(--ink)]/20 py-7 transition-colors hover:border-[var(--bronze)] sm:py-8">
+    <article className="group flex min-h-full flex-col border-t border-[var(--ink)]/20 py-7 transition-colors hover:border-[var(--bronze)] sm:py-8" data-aos="fade-up" data-aos-delay={index * 100}>
       <div className="flex items-center gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-full border border-[var(--bronze)]/35 text-[var(--bronze)] transition-colors group-hover:bg-[var(--bronze)] group-hover:text-white">
           <ServiceIcon appointment={service.requiresAppointment} />
@@ -137,6 +137,11 @@ export default function ServicesCatalog() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!services.length) return;
+    void import("aos").then(({ default: AOS }) => AOS.refreshHard());
+  }, [services]);
+
   if (error) {
     return <p role="alert" className="mt-12 border border-red-900/20 bg-red-50 p-5 text-sm leading-7 text-red-900">{error}</p>;
   }
@@ -152,7 +157,7 @@ export default function ServicesCatalog() {
 
         return (
           <section key={group.category} id={group.id} className="scroll-mt-28">
-            <div className="mb-8 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-8 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-5 sm:flex-row sm:items-end sm:justify-between" data-aos="fade-up">
               <div className="flex items-center gap-5">
                 <span aria-hidden="true" className="font-display text-6xl font-light leading-none text-[var(--bronze)]/35">{group.number}</span>
                 <div>
@@ -163,13 +168,15 @@ export default function ServicesCatalog() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-3">
-              {categoryServices.map((service) => <ServiceCard key={service.id} service={service} />)}
+              {categoryServices.map((service, index) => (
+                <ServiceCard key={service.id} service={service} index={index} />
+              ))}
             </div>
           </section>
         );
       })}
 
-      <div className="border-t border-[var(--ink)]/15 pt-7 text-sm leading-7 text-[var(--ink)]/65">
+      <div className="border-t border-[var(--ink)]/15 pt-7 text-sm leading-7 text-[var(--ink)]/65" data-aos="fade-up">
         <Link href="/services/scope" className="font-semibold text-[var(--bronze)] underline underline-offset-8">
           اطّلع على نطاق الخدمات القانونية والشروط قبل تأكيد الطلب
         </Link>

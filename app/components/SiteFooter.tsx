@@ -26,7 +26,7 @@ export default function SiteFooter() {
     <footer className="bg-[#fbf8f2] px-5 pb-7 pt-16 text-[var(--ink)] sm:px-8 lg:px-14 lg:pt-20">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid gap-12 border-b border-[var(--ink)]/15 pb-14 lg:grid-cols-[1.25fr_.75fr_1fr_1fr]">
-          <section aria-labelledby="footer-company-title">
+          <section aria-labelledby="footer-company-title" data-aos="fade-up">
             <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">إحكام القانون</p>
             <h2 id="footer-company-title" className="mt-5 text-2xl font-light leading-snug">
               شركة إحكام القانون للمحاماة
@@ -36,7 +36,7 @@ export default function SiteFooter() {
             </p>
           </section>
 
-          <nav aria-label="روابط سريعة">
+          <nav aria-label="روابط سريعة" data-aos="fade-up" data-aos-delay="80">
             <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">روابط سريعة</h2>
             <ul className="mt-5 space-y-2">
               {quickLinks.map((link) => (
@@ -49,7 +49,7 @@ export default function SiteFooter() {
             </ul>
           </nav>
 
-          <nav aria-label="السياسات والأحكام">
+          <nav aria-label="السياسات والأحكام" data-aos="fade-up" data-aos-delay="160">
             <h2 className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">السياسات والأحكام</h2>
             <ul className="mt-5 space-y-2">
               {policyLinks.map((link) => (
@@ -62,7 +62,7 @@ export default function SiteFooter() {
             </ul>
           </nav>
 
-          <section aria-labelledby="footer-contact-title">
+          <section aria-labelledby="footer-contact-title" data-aos="fade-up" data-aos-delay="240">
             <h2 id="footer-contact-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">
               تواصل معنا
             </h2>
@@ -86,7 +86,7 @@ export default function SiteFooter() {
           </section>
         </div>
 
-        <section aria-labelledby="official-data-title" className="grid gap-8 border-b border-[var(--ink)]/15 py-10 md:grid-cols-2 xl:grid-cols-4">
+        <section aria-labelledby="official-data-title" className="grid gap-8 border-b border-[var(--ink)]/15 py-10 md:grid-cols-2 xl:grid-cols-4" data-aos="fade-up">
           <div className="xl:col-span-2">
             <h2 id="official-data-title" className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">البيانات الرسمية</h2>
             <p className="mt-4 max-w-xl text-base leading-8 text-[var(--ink)]/65">شركة إحكام القانون للمحاماة والاستشارات القانونية.</p>
