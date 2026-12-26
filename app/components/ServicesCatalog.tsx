@@ -137,11 +137,6 @@ export default function ServicesCatalog() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    if (!services.length) return;
-    void import("aos").then(({ default: AOS }) => AOS.refreshHard());
-  }, [services]);
-
   if (error) {
     return <p role="alert" className="mt-12 border border-red-900/20 bg-red-50 p-5 text-sm leading-7 text-red-900">{error}</p>;
   }
