@@ -50,46 +50,63 @@ function formatPrice(service: LegalService) {
   return `${prefix} ${priceFormatter.format(Number(service.basePrice))} ر.س`;
 }
 
+function ServiceIcon({ appointment }: { appointment: boolean }) {
+  const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
+  return appointment ? (
+    <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+      <path {...props} d="M10 25v-3a14 14 0 0 1 28 0v3M10 24H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h4V24Zm28 0h3a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-4V24ZM38 35c-2 4-6 6-12 6h-4" />
+      <rect {...props} x="17" y="37" width="7" height="5" rx="2" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+      <path {...props} d="M12 5h17l8 8v14M29 5v9h8M12 5v38h14" />
+      <path {...props} d="M19 20h11M19 26h8m4 13 3 3 8-9" />
+      <circle {...props} cx="36" cy="36" r="9" />
+    </svg>
+  );
+}
+
 function ServiceCard({ service }: { service: LegalService }) {
   return (
-    <article className="flex min-h-full flex-col border border-[var(--ink)]/15 bg-white/45 p-6 shadow-[0_18px_48px_rgba(37,24,12,.06)] transition-transform duration-300 hover:-translate-y-1 hover:border-[var(--bronze)]/60 sm:p-7">
-      <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[var(--bronze)]">
-          {service.requiresAppointment ? "موعد مسبق" : "خدمة قانونية"}
-        </p>
-        <span className="grid size-9 shrink-0 place-items-center border border-[var(--bronze)]/35 text-[var(--bronze)]">
-          {service.allowsOnlinePayment ? "ر.س" : "—"}
+    <article className="group flex min-h-full flex-col border-t border-[var(--ink)]/20 py-7 transition-colors hover:border-[var(--bronze)] sm:py-8">
+      <div className="flex items-center gap-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full border border-[var(--bronze)]/35 text-[var(--bronze)] transition-colors group-hover:bg-[var(--bronze)] group-hover:text-white">
+          <ServiceIcon appointment={service.requiresAppointment} />
         </span>
+        <p className="text-xs font-semibold tracking-[0.12em] text-[var(--bronze)]">
+          {service.requiresAppointment ? "استشارة بموعد" : "خدمة حسب الطلب"}
+        </p>
       </div>
 
-      <h3 className="mt-8 text-2xl font-bold leading-snug text-[var(--ink)]">{service.title}</h3>
-      <p className="mt-4 leading-7 text-[var(--ink)]/65">
+      <h3 className="mt-6 text-2xl font-bold leading-snug text-[var(--ink)]">{service.title}</h3>
+      <p className="mt-3 leading-7 text-[var(--ink)]/65">
         {service.shortDescription ?? service.fullDescription}
       </p>
 
-      <dl className="mt-8 grid gap-4 border-y border-[var(--ink)]/12 py-5 text-sm">
-        <div className="flex items-start justify-between gap-5">
-          <dt className="text-[var(--ink)]/55">السعر</dt>
-          <dd className="text-left font-bold text-[var(--bronze)]">{formatPrice(service)}</dd>
+      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-[var(--ink)]/12 py-4 text-sm">
+        <div>
+          <dt className="text-xs text-[var(--ink)]/50">السعر</dt>
+          <dd className="mt-2 font-bold text-[var(--bronze)]">{formatPrice(service)}</dd>
         </div>
-        <div className="flex items-start justify-between gap-5">
-          <dt className="text-[var(--ink)]/55">المدة</dt>
-          <dd className="text-left font-medium text-[var(--ink)]">{service.durationLabel ?? "تحدد بعد مراجعة الطلب"}</dd>
+        <div className="border-r border-[var(--ink)]/10 pr-4">
+          <dt className="text-xs text-[var(--ink)]/50">المدة</dt>
+          <dd className="mt-2 font-medium leading-6 text-[var(--ink)]">{service.durationLabel ?? "تحدد بعد مراجعة الطلب"}</dd>
         </div>
       </dl>
 
-      <div className="mt-auto pt-6">
+      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
         <Link
           href={`/request?service=${service.slug}`}
-          className="text-sm font-semibold text-[var(--ink)] underline decoration-[var(--bronze)] decoration-1 underline-offset-8 transition-colors hover:text-[var(--bronze)]"
+          className="text-sm text-[var(--ink)]/65 underline decoration-[var(--bronze)] underline-offset-4 transition-colors hover:text-[var(--bronze)]"
         >
-          تفاصيل نطاق العمل
+          تفاصيل النطاق
         </Link>
         <Link
           href={`/services/${service.slug}`}
-          className="mt-6 flex min-h-12 items-center justify-center bg-[var(--ink)] px-5 py-3 text-center text-sm font-semibold text-[var(--ivory)] transition-colors hover:bg-[var(--bronze)]"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]"
         >
           {service.ctaLabel ?? "اطلب الخدمة"}
+          <span aria-hidden="true" className="text-lg transition-transform group-hover:-translate-x-1">←</span>
         </Link>
       </div>
     </article>
@@ -135,15 +152,17 @@ export default function ServicesCatalog() {
 
         return (
           <section key={group.category} id={group.id} className="scroll-mt-28">
-            <div className="mb-8 flex flex-col gap-3 border-b border-[var(--ink)]/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm text-[var(--bronze)]">{group.number}</p>
-                <h3 className="mt-3 text-3xl font-bold text-[var(--ink)]">{group.title}</h3>
+            <div className="mb-8 flex flex-col gap-5 border-b border-[var(--ink)]/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex items-center gap-5">
+                <span aria-hidden="true" className="font-display text-6xl font-light leading-none text-[var(--bronze)]/35">{group.number}</span>
+                <div>
+                <h3 className="text-3xl font-bold leading-tight text-[var(--ink)]">{group.title}</h3>
+                </div>
               </div>
               <p className="max-w-xl leading-7 text-[var(--ink)]/60">{group.description}</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-3">
               {categoryServices.map((service) => <ServiceCard key={service.id} service={service} />)}
             </div>
           </section>

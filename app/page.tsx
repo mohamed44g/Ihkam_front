@@ -139,6 +139,20 @@ function AudienceIcon({ company = false }: { company?: boolean }) {
   );
 }
 
+function FirmIllustration() {
+  return (
+    <svg viewBox="0 0 360 300" role="img" aria-label="رسم خطي لميزان العدالة" className="h-auto w-full max-w-[360px] text-[var(--bronze)]">
+      <circle cx="180" cy="150" r="118" fill="none" stroke="currentColor" strokeOpacity=".15" />
+      <circle cx="180" cy="150" r="94" fill="none" stroke="currentColor" strokeOpacity=".24" />
+      <path d="M180 61v155m-44 0h88m-71-132h54m-27-24v24m-55 30 55-30 55 30M106 120l-25 47h50l-25-47Zm148 0-25 47h50l-25-47Zm-148 47c4 15 46 15 50 0m48 0c4 15 46 15 50 0m-99 49h50" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+      <path d="M180 47v14" stroke="currentColor" strokeLinecap="round" strokeWidth="4" />
+      <circle cx="180" cy="45" r="7" fill="currentColor" />
+      <path d="M79 247h202" stroke="currentColor" strokeOpacity=".25" />
+      <circle cx="98" cy="247" r="3" fill="currentColor" /><circle cx="262" cy="247" r="3" fill="currentColor" />
+    </svg>
+  );
+}
+
 function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
   const commonProps = {
     fill: "none",
@@ -250,12 +264,14 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="border-r border-[var(--bronze)]/35 pr-6 sm:pr-8">
-              <p className="text-sm font-semibold tracking-[0.16em] text-[var(--bronze)]">جدة، حي أبرق الرغامة</p>
-              <p className="mt-5 max-w-sm leading-8 text-[var(--ink)]/65">خدمات قانونية حضورياً وعن بُعد، وفق آلية عمل واضحة وسهلة الوصول.</p>
-              <a href="#services" className="mt-9 inline-flex items-center gap-3 border-b border-[var(--bronze)] pb-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]">
-                استكشف خدماتنا
-                <span aria-hidden="true">←</span>
+            <div className="relative flex flex-col items-center justify-center border-r border-[var(--bronze)]/25 pr-6 text-center sm:pr-8 lg:items-end lg:text-right">
+              <FirmIllustration />
+              <div className="mt-4 flex items-center gap-3 text-sm text-[var(--ink)]/60">
+                <span className="h-px w-7 bg-[var(--bronze)]" />
+                جدة، حي أبرق الرغامة
+              </div>
+              <a href="#services" className="mt-6 inline-flex items-center gap-3 border-b border-[var(--bronze)] pb-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-[var(--bronze)]">
+                استكشف خدماتنا <span aria-hidden="true">←</span>
               </a>
             </div>
           </div>
@@ -288,11 +304,12 @@ export default function Home() {
           </div>
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
             {whyChooseUs.map((feature) => (
-              <article key={feature.title} className="min-h-64 border-t border-[var(--ink)]/15 pt-6">
-                <div className="text-[var(--bronze)]">
+              <article key={feature.title} className="relative min-h-64 border-t border-[var(--ink)]/15 pt-6">
+                <span aria-hidden="true" className="absolute -top-px right-0 h-[2px] w-12 bg-[var(--bronze)]" />
+                <div className="grid size-14 place-items-center rounded-full bg-[var(--paper)] text-[var(--bronze)]">
                   <WhyUsIcon name={feature.icon} />
                 </div>
-                <h3 className="mt-7 text-2xl font-semibold leading-snug">{feature.title}</h3>
+                <h3 className="mt-6 text-2xl font-semibold leading-snug">{feature.title}</h3>
                 <p className="mt-4 leading-8 text-[var(--ink)]/65">{feature.description}</p>
               </article>
             ))}
@@ -317,15 +334,15 @@ export default function Home() {
             </p>
           </div>
 
-          <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="relative mt-14 grid gap-x-9 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {serviceJourney.map((step, index) => (
-              <li key={step.number} className="relative min-h-64 border-t border-[var(--ink)]/20 pt-6">
-                <div className="flex items-center gap-4">
-                  <span className="font-display text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">{step.number}</span>
-                  <span aria-hidden="true" className="h-px w-12 bg-[var(--bronze)]/50" />
+              <li key={step.number} className="relative min-h-64 pt-2">
+                <div className="relative mb-7 flex h-11 items-center gap-3">
+                  <span className="grid size-11 place-items-center rounded-full border border-[var(--bronze)]/50 bg-[#f4eee5] font-display text-xs font-semibold tracking-[0.08em] text-[var(--bronze)]">{step.number}</span>
+                  {index < serviceJourney.length - 1 && <span aria-hidden="true" className="h-px flex-1 bg-[var(--bronze)]/30 lg:block" />}
                 </div>
-                <JourneyIcon name={step.icon} />
-                <h3 className="mt-5 max-w-[15rem] text-2xl font-semibold leading-snug">{step.title}</h3>
+                <div className="absolute right-0 top-[4.4rem] text-[var(--bronze)]"><JourneyIcon name={step.icon} /></div>
+                <h3 className="mt-9 max-w-[15rem] text-2xl font-semibold leading-snug">{step.title}</h3>
                 <p className="mt-4 max-w-xs leading-8 text-[var(--ink)]/65">{step.description}</p>
                 {index < serviceJourney.length - 1 && (
                   <span aria-hidden="true" className="absolute left-0 top-[-2px] hidden h-[3px] w-10 bg-[var(--bronze)] lg:block" />
@@ -354,7 +371,7 @@ export default function Home() {
           </div>
 
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
-            <article className="border-t border-[var(--ink)]/15 pt-7">
+            <article className="relative border-t border-[var(--ink)]/15 pt-7">
               <AudienceIcon />
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للأفراد</p>
               <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">حلول قانونية لحياتك</h3>
@@ -362,7 +379,7 @@ export default function Home() {
                 نساعدك على فهم حقوقك والتزاماتك ودراسة المسائل القانونية المرتبطة بشؤونك الشخصية والتعاقدية وإعداد المستندات اللازمة لاتخاذ قرارات مدروسة.
               </p>
             </article>
-            <article className="border-t border-[var(--ink)]/15 pt-7">
+            <article className="relative border-t border-[var(--ink)]/15 pt-7 lg:border-r lg:pr-12">
               <AudienceIcon company />
               <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">للشركات والمنشآت</p>
               <h3 className="mt-5 text-[clamp(2rem,3vw,3rem)] font-light leading-tight">دعم قانوني لأعمالك</h3>
@@ -400,8 +417,10 @@ export default function Home() {
             <p className="mb-4 text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">الأسئلة الشائعة</p>
             <h2 id="faq-title" className="text-[clamp(2.5rem,5vw,5.5rem)] font-light leading-[1.08]">كل ما تحتاج معرفته قبل الطلب.</h2>
           </div>
-          <div className="divide-y divide-[var(--ink)]/15 border-y border-[var(--ink)]/15">
-            {faqs.map((faq) => (
+          <div className="grid gap-x-12 lg:grid-cols-2">
+            {[faqs.slice(0, 7), faqs.slice(7)].map((column, columnIndex) => (
+              <div key={columnIndex} className="divide-y divide-[var(--ink)]/15 border-y border-[var(--ink)]/15">
+            {column.map((faq) => (
               <details key={faq.question} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-8 text-lg font-semibold marker:hidden">
                   {faq.question}
@@ -409,6 +428,8 @@ export default function Home() {
                 </summary>
                 <p className="max-w-2xl pt-5 leading-8 text-[var(--ink)]/65">{faq.answer}</p>
               </details>
+            ))}
+              </div>
             ))}
           </div>
         </div>
