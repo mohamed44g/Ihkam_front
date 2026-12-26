@@ -1220,7 +1220,7 @@ export default function JourneyWorld({ progress, selectedFile, lite, onSelect }:
     function render(time: number) {
       frame = requestAnimationFrame(render);
       if (!visible || document.hidden) return;
-      if (time - lastRenderTime < 1000 / 30) return;
+      if (time - lastRenderTime < 1000 / 50) return;
       lastRenderTime = time;
       const delta = Math.min((time - previousTime) / 1000 || .016, .1); previousTime = time;
       const input = state.current;
