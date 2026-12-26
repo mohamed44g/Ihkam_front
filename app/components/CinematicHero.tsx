@@ -89,13 +89,6 @@ export default function CinematicHero() {
           ["قيمنا", "الدقة · السرية · الوضوح · النزاهة", "Values", "Accuracy · privacy · clarity · integrity"],
         ].map(card => <div key={card[0]} className="border border-[#d8bb8f]/60 bg-[#07131d]/80 p-3 text-sm"><strong className="block text-[#d8bb8f]">{english ? card[2] : card[0]}</strong><span className="mt-1 block text-white/75">{english ? card[3] : card[1]}</span></div>)}</div>}
         {active === 4 && <Link href="/#about" className="mt-5 inline-flex border border-[#d8bb8f] px-6 py-3 text-sm text-[#f2dfc1] hover:bg-[#d8bb8f] hover:text-[#07131d]">{english ? "Meet Ahkam" : "تعرّف على إحكام"}</Link>}
-        {active === 5 && <form action="/request" method="get" className="mt-5 grid gap-2 border border-[#d8bb8f]/50 bg-[#07131d]/85 p-4 sm:grid-cols-2">
-          <input name="clientName" required autoComplete="name" aria-label={english ? "Full name" : "الاسم الكامل"} placeholder={english ? "Full name" : "الاسم الكامل"} className="min-w-0 border border-white/25 bg-white/10 px-3 py-2 text-sm placeholder:text-white/50" />
-          <input name="clientPhone" required type="tel" autoComplete="tel" dir="ltr" aria-label={english ? "Phone number" : "رقم الجوال"} placeholder={english ? "Phone number" : "رقم الجوال"} className="min-w-0 border border-white/25 bg-white/10 px-3 py-2 text-sm placeholder:text-white/50" />
-          <select name="subjectTitle" required aria-label={english ? "Consultation type" : "نوع الاستشارة"} defaultValue="" className="min-w-0 border border-white/25 bg-[#13212b] px-3 py-2 text-sm sm:col-span-2"><option value="" disabled>{english ? "Choose consultation type" : "اختر نوع الاستشارة"}</option><option value="استشارة قانونية هاتفية">{english ? "Phone consultation" : "استشارة قانونية هاتفية"}</option><option value="استشارة قانونية مرئية عن بُعد">{english ? "Video consultation" : "استشارة قانونية مرئية عن بُعد"}</option><option value="استشارة قانونية حضورية">{english ? "In-person consultation" : "استشارة قانونية حضورية"}</option></select>
-          <textarea name="subjectDescription" required rows={2} aria-label={english ? "Your matter" : "موضوع الاستشارة"} placeholder={english ? "Briefly describe your matter" : "نبذة عن موضوع الاستشارة"} className="min-w-0 border border-white/25 bg-white/10 px-3 py-2 text-sm placeholder:text-white/50 sm:col-span-2" />
-          <button type="submit" className="bg-[#c5a880] px-5 py-3 text-sm font-semibold text-[#07131d] hover:bg-[#e6cda5] sm:col-span-2">{english ? "Continue your request" : "متابعة طلب الاستشارة"}</button>
-        </form>}
       </div>
     </div>
     <div className="absolute inset-x-5 bottom-6 z-20 mx-auto flex max-w-[1500px] items-end justify-between gap-4 text-[11px] sm:inset-x-8 lg:inset-x-14">

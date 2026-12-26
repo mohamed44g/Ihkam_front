@@ -153,6 +153,15 @@ function FirmIllustration() {
   );
 }
 
+function PurposeIcon({ mission = false }: { mission?: boolean }) {
+  const props = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
+  return mission ? (
+    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle {...props} cx="24" cy="24" r="17" /><path {...props} d="M24 7v5m17 12h-5M24 41v-5M7 24h5m12-8v9l7 4" /></svg>
+  ) : (
+    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path {...props} d="M5 24s7-12 19-12 19 12 19 12-7 12-19 12S5 24 5 24Z" /><circle {...props} cx="24" cy="24" r="6" /><path {...props} d="M24 5v3m19 16h-3M24 40v3M8 24H5" /></svg>
+  );
+}
+
 function WhyUsIcon({ name }: { name: (typeof whyChooseUs)[number]["icon"] }) {
   const commonProps = {
     fill: "none",
@@ -252,16 +261,21 @@ export default function Home() {
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-20">
-            <div className="max-w-3xl space-y-7 text-lg leading-9 text-[var(--ink)]/70">
-              <p>
-                شركة إحكام القانون للمحاماة والاستشارات القانونية، شركة سعودية متخصصة في تقديم خدمات المحاماة والاستشارات القانونية للأفراد والشركات والمنشآت، وفق الأنظمة والتشريعات المعمول بها في المملكة العربية السعودية.
+            <div className="max-w-3xl">
+              <p className="border-r-2 border-[var(--bronze)] pr-5 text-[clamp(1.35rem,2.1vw,1.85rem)] font-light leading-[1.9] text-[var(--ink)]">
+                شركة سعودية متخصصة في المحاماة والاستشارات القانونية للأفراد والشركات والمنشآت، وفق الأنظمة المعمول بها في المملكة.
               </p>
-              <p>
-                نعمل على فهم احتياجات عملائنا ودراسة تفاصيل كل موضوع قانوني، وتقديم الاستشارات وإعداد العقود والمذكرات والمستندات بما يتناسب مع طبيعة الطلب وأهدافه.
+              <p className="mt-7 text-lg leading-9 text-[var(--ink)]/65">
+                نبدأ بفهم احتياج العميل وتفاصيل موضوعه، ثم نقدم الاستشارة أو نعد العقود والمذكرات والمستندات بما يلائم طبيعة الطلب وأهدافه.
               </p>
-              <p>
-                ومن مقرنا في مدينة جدة، حي أبرق الرغامة، نقدم خدماتنا حضورياً وعن بُعد من خلال آلية عمل منظمة تجمع بين الممارسة القانونية المهنية وسهولة الوصول إلى الخدمات الرقمية.
+              <p className="mt-5 text-lg leading-9 text-[var(--ink)]/65">
+                من مقرنا في جدة، حي أبرق الرغامة، نقدم خدماتنا حضورياً وعن بُعد ضمن آلية عمل منظمة وسهلة الوصول.
               </p>
+              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[var(--ink)]/12 pt-5 text-sm font-medium text-[var(--ink)]/65">
+                <span>المحاماة</span><span aria-hidden="true" className="size-1 rounded-full bg-[var(--bronze)]" />
+                <span>الاستشارات</span><span aria-hidden="true" className="size-1 rounded-full bg-[var(--bronze)]" />
+                <span>الخدمات القانونية الرقمية</span>
+              </div>
             </div>
 
             <div className="relative flex flex-col items-center justify-center border-r border-[var(--bronze)]/25 pr-6 text-center sm:pr-8 lg:items-end lg:text-right">
@@ -276,19 +290,34 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-20 grid gap-10 md:grid-cols-2 md:gap-16">
-            <article className="border-t border-[var(--ink)]/15 pt-6">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رؤيتنا</p>
-              <p className="mt-5 max-w-xl text-xl leading-9 text-[var(--ink)]/75">
-                أن نكون وجهة قانونية موثوقة للأفراد وقطاع الأعمال في المملكة العربية السعودية، من خلال خدمات تجمع بين المعرفة المتخصصة وجودة المخرجات وكفاءة التنفيذ.
-              </p>
-            </article>
-            <article className="border-t border-[var(--ink)]/15 pt-6">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رسالتنا</p>
-              <p className="mt-5 max-w-xl text-xl leading-9 text-[var(--ink)]/75">
-                تقديم خدمات قانونية دقيقة وعملية تساعد عملاءنا على فهم حقوقهم والتزاماتهم وتنظيم علاقاتهم التعاقدية واتخاذ قراراتهم على أسس قانونية واضحة.
-              </p>
-            </article>
+          <div className="mt-24">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رؤيتنا ورسالتنا</span>
+              <span aria-hidden="true" className="h-px flex-1 bg-[var(--ink)]/15" />
+              <span className="hidden text-xs tracking-[0.16em] text-[var(--ink)]/40 sm:inline">رؤيتنا في العمل القانوني</span>
+            </div>
+            <div className="mt-8 grid gap-0 border-y border-[var(--ink)]/15 md:grid-cols-2">
+              <article className="relative py-8 md:pl-12 md:py-10">
+                <div className="flex items-center justify-between gap-5">
+                  <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رؤيتنا</p>
+                  <PurposeIcon />
+                </div>
+                <h3 className="mt-6 max-w-md text-[clamp(1.8rem,3vw,2.6rem)] font-light leading-tight">وجهة قانونية موثوقة</h3>
+                <p className="mt-4 max-w-xl text-base leading-8 text-[var(--ink)]/65">
+                  أن نكون وجهة قانونية موثوقة للأفراد وقطاع الأعمال في المملكة، بخدمات تجمع المعرفة المتخصصة وجودة المخرجات وكفاءة التنفيذ.
+                </p>
+              </article>
+              <article className="relative border-t border-[var(--ink)]/15 py-8 md:border-r md:border-t-0 md:pr-12 md:py-10">
+                <div className="flex items-center justify-between gap-5">
+                  <p className="text-sm font-semibold tracking-[0.18em] text-[var(--bronze)]">رسالتنا</p>
+                  <PurposeIcon mission />
+                </div>
+                <h3 className="mt-6 max-w-md text-[clamp(1.8rem,3vw,2.6rem)] font-light leading-tight">حلول عملية على أساس قانوني</h3>
+                <p className="mt-4 max-w-xl text-base leading-8 text-[var(--ink)]/65">
+                  تقديم خدمات دقيقة وعملية تساعد العملاء على فهم حقوقهم والتزاماتهم، وتنظيم علاقاتهم التعاقدية، واتخاذ قرارات واضحة.
+                </p>
+              </article>
+            </div>
           </div>
         </div>
       </section>
